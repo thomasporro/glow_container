@@ -44,19 +44,19 @@ class GlowContainer extends StatefulWidget {
     this.containerOptions = const ContainerOptions(),
     this.glowLocation = GlowLocation.both,
     super.key,
-  })  : assert(
-          gradientColors.isNotEmpty,
-          'gradientColors must have at least 1 color',
-        ),
-        assert(glowRadius >= 0, 'glowRadius must be a positive number'),
-        assert(
-          rotationDuration > Duration.zero,
-          'rotationDuration must be greater than 0',
-        ),
-        assert(
-          transitionDuration > Duration.zero,
-          'transitionDuration must be greater than 0',
-        );
+  }) : assert(
+         gradientColors.isNotEmpty,
+         'gradientColors must have at least 1 color',
+       ),
+       assert(glowRadius >= 0, 'glowRadius must be a positive number'),
+       assert(
+         rotationDuration > Duration.zero,
+         'rotationDuration must be greater than 0',
+       ),
+       assert(
+         transitionDuration > Duration.zero,
+         'transitionDuration must be greater than 0',
+       );
 
   /// The list of colors used to create the glowing effect
   ///
@@ -181,7 +181,8 @@ class _GlowContainerState extends State<GlowContainer>
     //
     // If the rotationController duration as changed the controller should call
     // `repeat()` even if the controller is already animating.
-    final bool shouldBeRotating = widget.showAnimatedBorder &&
+    final bool shouldBeRotating =
+        widget.showAnimatedBorder &&
         widget.gradientColors.length > 1 &&
         widget.enableRotationAnimation;
 
@@ -242,59 +243,57 @@ class _GlowContainerState extends State<GlowContainer>
 
   @override
   Widget build(BuildContext context) => AnimatedBuilder(
-        animation: _transitionController,
-        builder: (BuildContext context, Widget? child) =>
-            AnimatedBuilder(
-          animation: _rotationController,
-          builder: (BuildContext context, Widget? child) =>
-              CustomPaint(
-            painter: AnimatedBorderPainter(
-              angle: _angleAnimation.value,
-              radius: widget.containerOptions.borderRadius,
-              margin: widget.containerOptions.margin,
-              glowLocation: widget.glowLocation,
-              textDirection:
-                  Directionality.maybeOf(context) ?? TextDirection.ltr,
-              glowRadius: widget.glowRadius,
-              gradientColors: _glowColors
-                  .map(
-                    // Scale the user's alpha so translucent colors stay
-                    // translucent.
-                    (Color c) => c.withValues(
-                      alpha: c.a * (1 - _transitionController.value),
-                    ),
-                  )
-                  .toList(),
-              borderSide: widget.containerOptions.borderSide,
-            ),
-            child: Container(
-              margin: widget.containerOptions.margin,
-              padding: widget.containerOptions.padding,
-              width: widget.containerOptions.width,
-              height: widget.containerOptions.height,
-              alignment: widget.containerOptions.alignment,
-              clipBehavior: widget.containerOptions.clipBehavior,
-              constraints: widget.containerOptions.constraints,
-              decoration: BoxDecoration(
-                border: Border.all(
-                  width: widget.containerOptions.borderSide.width,
-                  color: widget.glowLocation == GlowLocation.outerOnly
-                      ? widget.containerOptions.borderSide.color
-                      : widget.containerOptions.borderSide.color.withValues(
-                          alpha: widget.containerOptions.borderSide.color.a *
-                              _transitionController.value,
-                        ),
-                  strokeAlign: widget.containerOptions.borderSide.strokeAlign,
-                  style: widget.containerOptions.borderSide.style,
+    animation: _transitionController,
+    builder: (BuildContext context, Widget? child) => AnimatedBuilder(
+      animation: _rotationController,
+      builder: (BuildContext context, Widget? child) => CustomPaint(
+        painter: AnimatedBorderPainter(
+          angle: _angleAnimation.value,
+          radius: widget.containerOptions.borderRadius,
+          margin: widget.containerOptions.margin,
+          glowLocation: widget.glowLocation,
+          textDirection: Directionality.maybeOf(context) ?? TextDirection.ltr,
+          glowRadius: widget.glowRadius,
+          gradientColors: _glowColors
+              .map(
+                // Scale the user's alpha so translucent colors stay
+                // translucent.
+                (Color c) => c.withValues(
+                  alpha: c.a * (1 - _transitionController.value),
                 ),
-                borderRadius: BorderRadius.circular(
-                  widget.containerOptions.borderRadius,
-                ),
-                color: widget.containerOptions.backgroundColor,
-              ),
-              child: widget.child,
-            ),
-          ),
+              )
+              .toList(),
+          borderSide: widget.containerOptions.borderSide,
         ),
-      );
+        child: Container(
+          margin: widget.containerOptions.margin,
+          padding: widget.containerOptions.padding,
+          width: widget.containerOptions.width,
+          height: widget.containerOptions.height,
+          alignment: widget.containerOptions.alignment,
+          clipBehavior: widget.containerOptions.clipBehavior,
+          constraints: widget.containerOptions.constraints,
+          decoration: BoxDecoration(
+            border: Border.all(
+              width: widget.containerOptions.borderSide.width,
+              color: widget.glowLocation == GlowLocation.outerOnly
+                  ? widget.containerOptions.borderSide.color
+                  : widget.containerOptions.borderSide.color.withValues(
+                      alpha:
+                          widget.containerOptions.borderSide.color.a *
+                          _transitionController.value,
+                    ),
+              strokeAlign: widget.containerOptions.borderSide.strokeAlign,
+              style: widget.containerOptions.borderSide.style,
+            ),
+            borderRadius: BorderRadius.circular(
+              widget.containerOptions.borderRadius,
+            ),
+            color: widget.containerOptions.backgroundColor,
+          ),
+          child: widget.child,
+        ),
+      ),
+    ),
+  );
 }

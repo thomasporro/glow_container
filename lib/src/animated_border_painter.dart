@@ -20,27 +20,27 @@ class AnimatedBorderPainter extends CustomPainter {
     this.textDirection = TextDirection.ltr,
     this.borderSide,
     this.glowLocation = GlowLocation.both,
-  })  : assert(
-          gradientColors.length > 1,
-          'AnimatedBorderPainter requires at least two colors to create a gradient',
-        ),
-        assert(
-          glowRadius >= 0,
-          'AnimatedBorderPainter glowRadius must be greater than or equal to 0',
-        ),
-        assert(
-          radius >= 0,
-          'AnimatedBorderPainter radius must be greater than or equal to 0',
-        ),
-        assert(
-          margin == null ||
-              margin is EdgeInsets ||
-              margin is EdgeInsetsDirectional ||
-              margin.isNonNegative,
-          'margin must be null or of type EdgeInsets or EdgeInsetsDirectional. '
-          'If margin is not null, it must be non-negative.',
-        ),
-        _hiddenBorderSide = borderSide ?? const BorderSide();
+  }) : assert(
+         gradientColors.length > 1,
+         'AnimatedBorderPainter requires at least two colors to create a gradient',
+       ),
+       assert(
+         glowRadius >= 0,
+         'AnimatedBorderPainter glowRadius must be greater than or equal to 0',
+       ),
+       assert(
+         radius >= 0,
+         'AnimatedBorderPainter radius must be greater than or equal to 0',
+       ),
+       assert(
+         margin == null ||
+             margin is EdgeInsets ||
+             margin is EdgeInsetsDirectional ||
+             margin.isNonNegative,
+         'margin must be null or of type EdgeInsets or EdgeInsetsDirectional. '
+         'If margin is not null, it must be non-negative.',
+       ),
+       _hiddenBorderSide = borderSide ?? const BorderSide();
 
   /// The radius of the border.
   ///
@@ -94,12 +94,7 @@ class AnimatedBorderPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    late ({
-      double left,
-      double top,
-      double right,
-      double bottom,
-    }) marginRecord;
+    late ({double left, double top, double right, double bottom}) marginRecord;
 
     switch (margin?.runtimeType) {
       case == EdgeInsets:
@@ -108,7 +103,7 @@ class AnimatedBorderPainter extends CustomPainter {
           left: localMargin.left,
           top: localMargin.top,
           right: localMargin.right,
-          bottom: localMargin.bottom
+          bottom: localMargin.bottom,
         );
       case == EdgeInsetsDirectional when textDirection == TextDirection.ltr:
         final EdgeInsetsDirectional localMargin =
@@ -129,12 +124,7 @@ class AnimatedBorderPainter extends CustomPainter {
           bottom: localMargin.bottom,
         );
       default:
-        marginRecord = (
-          left: 0,
-          top: 0,
-          right: 0,
-          bottom: 0,
-        );
+        marginRecord = (left: 0, top: 0, right: 0, bottom: 0);
     }
 
     final Rect rect = Rect.fromLTWH(
