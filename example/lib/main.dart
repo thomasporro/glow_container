@@ -44,6 +44,7 @@ class _MyHomePageState extends State<MyHomePage> {
   Duration _transitionDuration = const Duration(milliseconds: 300);
   int _numberOfColors = 3;
   GlowLocation _glowLocation = GlowLocation.both;
+  double _opacity = 1;
 
   // Container options
   double? _width = 200;
@@ -102,12 +103,19 @@ class _MyHomePageState extends State<MyHomePage> {
                           width: _width,
                           height: _height,
                           borderSide: BorderSide(
-                            color: Color(0xFF000000),
+                            // In outerOnly the border is not part of the
+                            // glow, so the opacity slider leaves it alone.
+                            color: Color(0xFF000000).withValues(
+                              alpha: _glowLocation == GlowLocation.outerOnly
+                                  ? 1
+                                  : _opacity,
+                            ),
                             width: _borderWidth,
                           ),
                         ),
                         gradientColors: _glowColors
                             .take(_numberOfColors)
+                            .map((c) => c.withValues(alpha: _opacity))
                             .toList(),
                         glowRadius: _glowRadius,
                         showAnimatedBorder: _showGlowingBorder,
@@ -162,6 +170,12 @@ class _MyHomePageState extends State<MyHomePage> {
                             onGlowRadiusChanged: (value) {
                               setState(() {
                                 _glowRadius = value;
+                              });
+                            },
+                            opacity: _opacity,
+                            onOpacityChanged: (value) {
+                              setState(() {
+                                _opacity = value;
                               });
                             },
                           ),
