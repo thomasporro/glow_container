@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glow_container/glow_container.dart';
+import 'package:glow_container/src/animated_border_painter.dart';
 
 const Color _halfRed = Color(0x80FF0000);
 const Color _halfBlue = Color(0x800000FF);

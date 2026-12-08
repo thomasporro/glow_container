@@ -5,7 +5,7 @@
 ### Breaking changes
 
 - Require Dart 3.13 and Flutter 3.47 or newer.
-- `AnimatedBorderPainter` no longer takes `margin` or `textDirection`. The painter now always draws on the visible box; `GlowContainer` applies `ContainerOptions.margin` around it. Code that only uses `GlowContainer` is not affected.
+- `AnimatedBorderPainter` is no longer exported. It was an implementation detail of `GlowContainer`; use `GlowContainer` instead. Code that only uses `GlowContainer` is not affected.
 - Translucent colors are now drawn translucent. The alpha of `gradientColors` and of `ContainerOptions.borderSide.color` used to be replaced during the border transition, so they were always drawn fully opaque.
 
 ### Fixes
@@ -14,7 +14,7 @@
 - A transparent `borderSide` color with `GlowLocation.outerOnly` was drawn black.
 - The gradient border was hidden under `ContainerOptions.backgroundColor`. It is now painted over the background, like a `Container` border.
 - A border with `BorderStyle.none` (such as `BorderSide.none`) still drew a thin gradient line.
-- `AnimatedBorderPainter.shouldRepaint` ignored changes to `glowLocation`.
+- Changing only `glowLocation` did not repaint the glow.
 - A gradient border wider than 0 was faded twice: once by the transition and once more by the alpha of the first gradient color. It now fades together with the glow.
 
 ### Other changes
