@@ -83,7 +83,8 @@ class AnimatedBorderPainter extends CustomPainter {
     final Paint gradientPaint = Paint()..shader = shader;
 
     // Draw the border effect if it's not outer only
-    if (glowLocation.shouldPaintBorder) {
+    if (glowLocation.shouldPaintBorder &&
+        _hiddenBorderSide.style != BorderStyle.none) {
       if (_hiddenBorderSide.width == 0.0) {
         gradientPaint
           ..style = PaintingStyle.stroke
@@ -120,5 +121,6 @@ class AnimatedBorderPainter extends CustomPainter {
       oldDelegate.angle != angle ||
       oldDelegate.glowRadius != glowRadius ||
       oldDelegate.gradientColors != gradientColors ||
-      oldDelegate.borderSide != borderSide;
+      oldDelegate.borderSide != borderSide ||
+      oldDelegate.glowLocation != glowLocation;
 }
