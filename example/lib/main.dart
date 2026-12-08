@@ -2,7 +2,7 @@ import 'package:example/widgets/tabs/animation_tab.dart';
 import 'package:example/widgets/tabs/border_tab.dart';
 import 'package:example/widgets/tabs/container_tab.dart';
 import 'package:example/widgets/tabs/general_tab.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:glow_container/glow_container.dart';
 
 void main() {

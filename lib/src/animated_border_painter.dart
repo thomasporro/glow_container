@@ -1,6 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:flutter/widgets.dart';
-import 'package:glow_container/glow_container.dart';
+import 'package:glow_container/src/properties/glow_location.dart';
 
 /// A custom painter used to draw a rotating gradient border around a
 /// rectangular container.
@@ -94,7 +93,7 @@ class AnimatedBorderPainter extends CustomPainter {
   final GlowLocation glowLocation;
 
   @override
-  void paint(final Canvas canvas, final Size size) {
+  void paint(Canvas canvas, Size size) {
     late ({
       double left,
       double top,
@@ -187,7 +186,7 @@ class AnimatedBorderPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant final AnimatedBorderPainter oldDelegate) =>
+  bool shouldRepaint(covariant AnimatedBorderPainter oldDelegate) =>
       oldDelegate.radius != radius ||
       oldDelegate.angle != angle ||
       oldDelegate.glowRadius != glowRadius ||

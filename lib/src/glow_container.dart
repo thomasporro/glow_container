@@ -181,7 +181,7 @@ class _GlowContainerState extends State<GlowContainer>
   }
 
   @override
-  void didUpdateWidget(covariant final GlowContainer oldWidget) {
+  void didUpdateWidget(covariant GlowContainer oldWidget) {
     super.didUpdateWidget(oldWidget);
     // The rotation animation should start when this conditions are met:
     // 1. The controller is not animating
@@ -251,12 +251,12 @@ class _GlowContainerState extends State<GlowContainer>
   }
 
   @override
-  Widget build(final BuildContext context) => AnimatedBuilder(
+  Widget build(BuildContext context) => AnimatedBuilder(
         animation: _transitionAnimation,
-        builder: (final BuildContext context, final Widget? child) =>
+        builder: (BuildContext context, Widget? child) =>
             AnimatedBuilder(
           animation: _rotationController,
-          builder: (final BuildContext context, final Widget? child) =>
+          builder: (BuildContext context, Widget? child) =>
               CustomPaint(
             painter: AnimatedBorderPainter(
               angle: _angleAnimation.value,
@@ -268,7 +268,7 @@ class _GlowContainerState extends State<GlowContainer>
               glowRadius: widget.glowRadius,
               gradientColors: _glowColors
                   .map(
-                    (final Color c) => c.withAlpha(
+                    (Color c) => c.withAlpha(
                       _maxAlpha - _transitionAnimation.value.toInt(),
                     ),
                   )

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 
 /// Options for customizing the appearance and behavior of a rectangular
 /// container used in the [GlowContainer].
