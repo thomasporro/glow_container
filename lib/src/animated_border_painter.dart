@@ -14,10 +14,8 @@ class AnimatedBorderPainter extends CustomPainter {
   AnimatedBorderPainter({
     required this.angle,
     required this.gradientColors,
-    this.margin,
     this.radius = 0,
     this.glowRadius = 2.0,
-    this.textDirection = TextDirection.ltr,
     this.borderSide,
     this.glowLocation = GlowLocation.both,
   }) : assert(
@@ -31,14 +29,6 @@ class AnimatedBorderPainter extends CustomPainter {
        assert(
          radius >= 0,
          'AnimatedBorderPainter radius must be greater than or equal to 0',
-       ),
-       assert(
-         margin == null ||
-             margin is EdgeInsets ||
-             margin is EdgeInsetsDirectional ||
-             margin.isNonNegative,
-         'margin must be null or of type EdgeInsets or EdgeInsetsDirectional. '
-         'If margin is not null, it must be non-negative.',
        ),
        _hiddenBorderSide = borderSide ?? const BorderSide();
 
@@ -66,21 +56,6 @@ class AnimatedBorderPainter extends CustomPainter {
   /// provided [angle] to create a rotating gradient.
   final List<Color> gradientColors;
 
-  /// The margin of the container.
-  ///
-  /// This variable MUST be of type [EdgeInsets] or
-  /// [EdgeInsetsDirectional] in order to be used. In this way is possibile to
-  /// add correctly the margin of a container.
-  ///
-  /// This will modify where the gradient is drawn
-  final EdgeInsetsGeometry? margin;
-
-  /// The text direction used in the app.
-  ///
-  /// Is used to resolve the correct direction of the margin in the glowing
-  /// effect.
-  final TextDirection textDirection;
-
   /// The border side used to correct render the border.
   final BorderSide? borderSide;
 
@@ -94,45 +69,9 @@ class AnimatedBorderPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    late ({double left, double top, double right, double bottom}) marginRecord;
-
-    switch (margin?.runtimeType) {
-      case == EdgeInsets:
-        final EdgeInsets localMargin = margin! as EdgeInsets;
-        marginRecord = (
-          left: localMargin.left,
-          top: localMargin.top,
-          right: localMargin.right,
-          bottom: localMargin.bottom,
-        );
-      case == EdgeInsetsDirectional when textDirection == TextDirection.ltr:
-        final EdgeInsetsDirectional localMargin =
-            margin! as EdgeInsetsDirectional;
-        marginRecord = (
-          left: localMargin.start,
-          top: localMargin.top,
-          right: localMargin.end,
-          bottom: localMargin.bottom,
-        );
-      case == EdgeInsetsDirectional when textDirection == TextDirection.rtl:
-        final EdgeInsetsDirectional localMargin =
-            margin! as EdgeInsetsDirectional;
-        marginRecord = (
-          left: localMargin.end,
-          top: localMargin.top,
-          right: localMargin.start,
-          bottom: localMargin.bottom,
-        );
-      default:
-        marginRecord = (left: 0, top: 0, right: 0, bottom: 0);
-    }
-
-    final Rect rect = Rect.fromLTWH(
-      marginRecord.left,
-      marginRecord.top,
-      size.width - marginRecord.left - marginRecord.right,
-      size.height - marginRecord.top - marginRecord.bottom,
-    );
+    // The painter is exactly the size of the visible box: the widget applies
+    // the margin outside of it.
+    final Rect rect = Offset.zero & size;
 
     final RRect borderRect = BorderRadius.circular(radius).toRRect(rect);
 
@@ -181,7 +120,5 @@ class AnimatedBorderPainter extends CustomPainter {
       oldDelegate.angle != angle ||
       oldDelegate.glowRadius != glowRadius ||
       oldDelegate.gradientColors != gradientColors ||
-      oldDelegate.margin != margin ||
-      oldDelegate.textDirection != textDirection ||
       oldDelegate.borderSide != borderSide;
 }

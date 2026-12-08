@@ -11,8 +11,10 @@ Widget _app({
   BorderSide borderSide = const BorderSide(),
   GlowLocation glowLocation = GlowLocation.both,
   bool showAnimatedBorder = true,
+  EdgeInsetsGeometry? margin,
+  TextDirection textDirection = TextDirection.ltr,
 }) => Directionality(
-  textDirection: TextDirection.ltr,
+  textDirection: textDirection,
   child: Center(
     child: GlowContainer(
       gradientColors: gradientColors,
@@ -22,6 +24,7 @@ Widget _app({
         width: 100,
         height: 100,
         borderSide: borderSide,
+        margin: margin,
       ),
       child: const SizedBox(),
     ),
@@ -91,6 +94,87 @@ void main() {
       for (final Color c in _painterOf(tester).gradientColors) {
         expect(c.a, 0);
       }
+    });
+  });
+
+  group('paint order', () {
+    CustomPaint paintOf(WidgetTester tester) => tester.widget<CustomPaint>(
+      find
+          .descendant(
+            of: find.byType(GlowContainer),
+            matching: find.byType(CustomPaint),
+          )
+          .first,
+    );
+
+    GlowLocation? locationOf(CustomPainter? painter) =>
+        (painter as AnimatedBorderPainter?)?.glowLocation;
+
+    // A background color is painted between the two painters, so it can never
+    // cover the gradient border.
+    testWidgets('both: glow behind the box, gradient border over it', (
+      WidgetTester tester,
+    ) async {
+      await tester.pumpWidget(_app());
+
+      expect(locationOf(paintOf(tester).painter), GlowLocation.outerOnly);
+      expect(
+        locationOf(paintOf(tester).foregroundPainter),
+        GlowLocation.borderOnly,
+      );
+    });
+
+    testWidgets('borderOnly: no glow painter', (WidgetTester tester) async {
+      await tester.pumpWidget(_app(glowLocation: GlowLocation.borderOnly));
+
+      expect(paintOf(tester).painter, isNull);
+      expect(
+        locationOf(paintOf(tester).foregroundPainter),
+        GlowLocation.borderOnly,
+      );
+    });
+
+    testWidgets('outerOnly: no border painter', (WidgetTester tester) async {
+      await tester.pumpWidget(_app(glowLocation: GlowLocation.outerOnly));
+
+      expect(locationOf(paintOf(tester).painter), GlowLocation.outerOnly);
+      expect(paintOf(tester).foregroundPainter, isNull);
+    });
+  });
+
+  group('margin', () {
+    // A mix of EdgeInsets and EdgeInsetsDirectional: 16 all around, plus 24
+    // on the start side.
+    final EdgeInsetsGeometry mixed = const EdgeInsets.all(16)
+        .add(const EdgeInsetsDirectional.only(start: 24));
+
+    final Finder paint = find.descendant(
+      of: find.byType(GlowContainer),
+      matching: find.byType(CustomPaint),
+    );
+
+    Offset offsetInWidget(WidgetTester tester) =>
+        tester.getTopLeft(paint.first) -
+        tester.getTopLeft(find.byType(GlowContainer));
+
+    testWidgets('the glow is painted on the visible box, not the margin', (
+      WidgetTester tester,
+    ) async {
+      await tester.pumpWidget(_app(margin: mixed));
+
+      expect(tester.getSize(paint.first), const Size(100, 100));
+      expect(offsetInWidget(tester), const Offset(40, 16));
+    });
+
+    testWidgets('a directional margin follows right-to-left layouts', (
+      WidgetTester tester,
+    ) async {
+      await tester.pumpWidget(
+        _app(margin: mixed, textDirection: TextDirection.rtl),
+      );
+
+      expect(tester.getSize(paint.first), const Size(100, 100));
+      expect(offsetInWidget(tester), const Offset(16, 16));
     });
   });
 }
