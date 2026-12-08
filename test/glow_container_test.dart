@@ -277,6 +277,16 @@ void main() {
       );
     });
 
+    // Flutter multiplies a shader by the paint color's alpha, so any color
+    // other than opaque would fade the gradient border a second time.
+    test('the border gradient is not faded a second time', () {
+      expect(
+        (Canvas canvas) =>
+            painter(borderSide: const BorderSide(width: 2)).paint(canvas, size),
+        paints..drrect(color: const Color(0xFF000000)),
+      );
+    });
+
     test('changing only glowLocation repaints', () {
       expect(
         painter(glowLocation: GlowLocation.outerOnly).shouldRepaint(painter()),

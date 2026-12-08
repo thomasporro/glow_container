@@ -15,6 +15,7 @@
 - The gradient border was hidden under `ContainerOptions.backgroundColor`. It is now painted over the background, like a `Container` border.
 - A border with `BorderStyle.none` (such as `BorderSide.none`) still drew a thin gradient line.
 - `AnimatedBorderPainter.shouldRepaint` ignored changes to `glowLocation`.
+- A gradient border wider than 0 was faded twice: once by the transition and once more by the alpha of the first gradient color. It now fades together with the glow.
 
 ### Other changes
 

@@ -6,7 +6,7 @@ import 'package:glow_container/src/properties/glow_location.dart';
 class AnimatedBorderPainter extends CustomPainter {
   /// The constructor for the [AnimatedBorderPainter] class.
   ///
-  /// Inside it uses the provided [angle], [radius], [thickness], [glowRadius],
+  /// Inside it uses the provided [angle], [radius], [borderSide], [glowRadius],
   /// and [gradientColors] to draw a rotating gradient border around a
   /// rectangular container. In the specific it uses [SweepGradient] to create a
   /// gradient along the border of the container, and uses [MaskFilter.blur] to
@@ -91,9 +91,7 @@ class AnimatedBorderPainter extends CustomPainter {
           ..strokeWidth = 0.0;
         canvas.drawRRect(borderRect, gradientPaint);
       } else {
-        gradientPaint
-          ..style = PaintingStyle.fill
-          ..color = gradientColors[0];
+        gradientPaint.style = PaintingStyle.fill;
         final RRect inner = borderRect.deflate(_hiddenBorderSide.strokeInset);
         final RRect outer = borderRect.inflate(_hiddenBorderSide.strokeOutset);
         canvas.drawDRRect(outer, inner, gradientPaint);
@@ -109,7 +107,6 @@ class AnimatedBorderPainter extends CustomPainter {
 
     gradientPaint
       ..style = PaintingStyle.fill
-      ..strokeWidth = glowRadius
       ..maskFilter = MaskFilter.blur(BlurStyle.outer, glowRadius);
 
     canvas.drawRRect(glowRrect, gradientPaint);

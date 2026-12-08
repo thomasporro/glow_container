@@ -48,7 +48,7 @@ class GlowContainer extends StatefulWidget {
          gradientColors.isNotEmpty,
          'gradientColors must have at least 1 color',
        ),
-       assert(glowRadius >= 0, 'glowRadius must be a positive number'),
+       assert(glowRadius >= 0, 'glowRadius must be greater than or equal to 0'),
        assert(
          rotationDuration > Duration.zero,
          'rotationDuration must be greater than 0',
@@ -60,19 +60,15 @@ class GlowContainer extends StatefulWidget {
 
   /// The list of colors used to create the glowing effect
   ///
-  /// This list is used to create the [glowColors] variable that is used in the
-  /// [AnimatedBorderPainter] to control the glow effect.
-  ///
-  /// If the [gradientColors] list has only one color, the [glowColors] will be
-  /// created by duplicating the single color. Otherwise, the [glowColors] will
-  /// be populated with the same colors as the [gradientColors] list, with the
-  /// last color duplicated to create a continuous glow effect.
+  /// The first color is repeated at the end of the gradient, so the colors
+  /// loop seamlessly around the border. With a single color the gradient does
+  /// not rotate.
   final List<Color> gradientColors;
 
   /// Whether the animated border should be shown
   ///
   /// This variable is used to control whether to render the animated border or
-  /// the the static color passed inside the [containerOptions.borderColor].
+  /// the static border described by [ContainerOptions.borderSide].
   final bool showAnimatedBorder;
 
   /// Whether the gradient rotation animation should play
@@ -92,7 +88,7 @@ class GlowContainer extends StatefulWidget {
   /// glow will not be rendered.
   final double glowRadius;
 
-  /// The duration one one rotation animation of the [gradientColors] along the
+  /// The duration of one rotation animation of the [gradientColors] along the
   /// container borders
   final Duration rotationDuration;
 
@@ -124,9 +120,6 @@ class GlowContainer extends StatefulWidget {
 
 class _GlowContainerState extends State<GlowContainer>
     with TickerProviderStateMixin {
-  // The glow colors actually used in the Painter
-  late List<Color> _glowColors;
-
   // The rotation controller
   late AnimationController _rotationController;
   late Animation<double> _angleAnimation;
@@ -134,14 +127,17 @@ class _GlowContainerState extends State<GlowContainer>
   // The transition controller: 0 shows the animated border, 1 the static one
   late AnimationController _transitionController;
 
+  // Both controllers, so a single builder rebuilds on either
+  late Listenable _animations;
+
+  bool get _shouldRotate =>
+      widget.showAnimatedBorder &&
+      widget.gradientColors.length > 1 &&
+      widget.enableRotationAnimation;
+
   @override
   void initState() {
     super.initState();
-
-    _glowColors = List<Color>.from(<Color>[
-      ...widget.gradientColors,
-      widget.gradientColors.first,
-    ]);
 
     _rotationController = AnimationController(
       vsync: this,
@@ -158,9 +154,12 @@ class _GlowContainerState extends State<GlowContainer>
       duration: widget.transitionDuration,
     );
 
-    if (widget.showAnimatedBorder &&
-        widget.gradientColors.length > 1 &&
-        widget.enableRotationAnimation) {
+    _animations = Listenable.merge(<Listenable>[
+      _rotationController,
+      _transitionController,
+    ]);
+
+    if (_shouldRotate) {
       _rotationController.repeat();
     }
 
@@ -173,18 +172,9 @@ class _GlowContainerState extends State<GlowContainer>
   @override
   void didUpdateWidget(covariant GlowContainer oldWidget) {
     super.didUpdateWidget(oldWidget);
-    // The rotation animation should start when this conditions are met:
-    // 1. The controller is not animating
-    // 2. The Widget's colors list has more than 1 color
-    // 3. The Widget's showAnimatedBorder is true
-    // 4. Rotation animations are enabled
-    //
-    // If the rotationController duration as changed the controller should call
-    // `repeat()` even if the controller is already animating.
-    final bool shouldBeRotating =
-        widget.showAnimatedBorder &&
-        widget.gradientColors.length > 1 &&
-        widget.enableRotationAnimation;
+    // A changed rotation duration needs `repeat()` again, even while the
+    // controller is already animating.
+    final bool shouldBeRotating = _shouldRotate;
 
     // The transition animation should start when this conditions are met:
     // 1. The Widget's showAnimatedBorder has changed its value to `true` or
@@ -194,13 +184,6 @@ class _GlowContainerState extends State<GlowContainer>
     // showAnimatedBorder value
     final bool shouldStartTransitionAnimation =
         oldWidget.showAnimatedBorder != widget.showAnimatedBorder;
-
-    if (oldWidget.gradientColors != widget.gradientColors) {
-      _glowColors = List<Color>.from(<Color>[
-        ...widget.gradientColors,
-        widget.gradientColors.first,
-      ]);
-    }
 
     if (oldWidget.rotationDuration != widget.rotationDuration) {
       _rotationController.duration = widget.rotationDuration;
@@ -243,72 +226,73 @@ class _GlowContainerState extends State<GlowContainer>
 
   @override
   Widget build(BuildContext context) => AnimatedBuilder(
-    animation: _transitionController,
-    builder: (BuildContext context, Widget? child) => AnimatedBuilder(
-      animation: _rotationController,
-      builder: (BuildContext context, Widget? child) {
-        // Scale the user's alpha so translucent colors stay translucent.
-        final List<Color> colors = _glowColors
-            .map(
-              (Color c) =>
-                  c.withValues(alpha: c.a * (1 - _transitionController.value)),
-            )
-            .toList();
-
-        AnimatedBorderPainter painterFor(GlowLocation location) =>
-            AnimatedBorderPainter(
-              angle: _angleAnimation.value,
-              radius: widget.containerOptions.borderRadius,
-              glowLocation: location,
-              glowRadius: widget.glowRadius,
-              gradientColors: colors,
-              borderSide: widget.containerOptions.borderSide,
-            );
-
-        // The margin wraps the painter, so the painter only ever sees the
-        // visible box. Same as Container(margin:), which is a Padding too.
-        return Padding(
-          padding: widget.containerOptions.margin ?? EdgeInsets.zero,
-          // The glow goes behind the box, the gradient border over its
-          // background, like a Container border. The child never overlaps the
-          // border: Container pads it by the border width.
-          child: CustomPaint(
-            painter: widget.glowLocation.shouldPaintGlow
-                ? painterFor(GlowLocation.outerOnly)
-                : null,
-            foregroundPainter: widget.glowLocation.shouldPaintBorder
-                ? painterFor(GlowLocation.borderOnly)
-                : null,
-            child: Container(
-              padding: widget.containerOptions.padding,
-              width: widget.containerOptions.width,
-              height: widget.containerOptions.height,
-              alignment: widget.containerOptions.alignment,
-              clipBehavior: widget.containerOptions.clipBehavior,
-              constraints: widget.containerOptions.constraints,
-              decoration: BoxDecoration(
-                border: Border.all(
-                  width: widget.containerOptions.borderSide.width,
-                  color: widget.glowLocation == GlowLocation.outerOnly
-                      ? widget.containerOptions.borderSide.color
-                      : widget.containerOptions.borderSide.color.withValues(
-                          alpha:
-                              widget.containerOptions.borderSide.color.a *
-                              _transitionController.value,
-                        ),
-                  strokeAlign: widget.containerOptions.borderSide.strokeAlign,
-                  style: widget.containerOptions.borderSide.style,
+    animation: _animations,
+    builder: (BuildContext context, Widget? child) {
+      // The first color is repeated at the end so the gradient loops
+      // seamlessly. Scale the user's alpha so translucent colors stay
+      // translucent.
+      final List<Color> colors =
+          <Color>[...widget.gradientColors, widget.gradientColors.first]
+              .map(
+                (Color c) => c.withValues(
+                  alpha: c.a * (1 - _transitionController.value),
                 ),
-                borderRadius: BorderRadius.circular(
-                  widget.containerOptions.borderRadius,
-                ),
-                color: widget.containerOptions.backgroundColor,
+              )
+              .toList();
+
+      AnimatedBorderPainter painterFor(GlowLocation location) =>
+          AnimatedBorderPainter(
+            angle: _angleAnimation.value,
+            radius: widget.containerOptions.borderRadius,
+            glowLocation: location,
+            glowRadius: widget.glowRadius,
+            gradientColors: colors,
+            borderSide: widget.containerOptions.borderSide,
+          );
+
+      // The margin wraps the painter, so the painter only ever sees the
+      // visible box. Same as Container(margin:), which is a Padding too.
+      return Padding(
+        padding: widget.containerOptions.margin ?? EdgeInsets.zero,
+        // The glow goes behind the box, the gradient border over its
+        // background, like a Container border. The child never overlaps the
+        // border: Container pads it by the border width.
+        child: CustomPaint(
+          painter: widget.glowLocation.shouldPaintGlow
+              ? painterFor(GlowLocation.outerOnly)
+              : null,
+          foregroundPainter: widget.glowLocation.shouldPaintBorder
+              ? painterFor(GlowLocation.borderOnly)
+              : null,
+          child: Container(
+            padding: widget.containerOptions.padding,
+            width: widget.containerOptions.width,
+            height: widget.containerOptions.height,
+            alignment: widget.containerOptions.alignment,
+            clipBehavior: widget.containerOptions.clipBehavior,
+            constraints: widget.containerOptions.constraints,
+            decoration: BoxDecoration(
+              border: Border.all(
+                width: widget.containerOptions.borderSide.width,
+                color: widget.glowLocation == GlowLocation.outerOnly
+                    ? widget.containerOptions.borderSide.color
+                    : widget.containerOptions.borderSide.color.withValues(
+                        alpha:
+                            widget.containerOptions.borderSide.color.a *
+                            _transitionController.value,
+                      ),
+                strokeAlign: widget.containerOptions.borderSide.strokeAlign,
+                style: widget.containerOptions.borderSide.style,
               ),
-              child: widget.child,
+              borderRadius: BorderRadius.circular(
+                widget.containerOptions.borderRadius,
+              ),
+              color: widget.containerOptions.backgroundColor,
             ),
+            child: widget.child,
           ),
-        );
-      },
-    ),
+        ),
+      );
+    },
   );
 }
