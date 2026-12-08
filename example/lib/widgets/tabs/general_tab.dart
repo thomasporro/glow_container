@@ -10,6 +10,8 @@ class GeneralTab extends StatelessWidget {
   final Function(int) onNumberOfColorsChanged;
   final double glowRadius;
   final Function(double) onGlowRadiusChanged;
+  final double opacity;
+  final Function(double) onOpacityChanged;
 
   const GeneralTab({
     super.key,
@@ -21,6 +23,8 @@ class GeneralTab extends StatelessWidget {
     required this.onNumberOfColorsChanged,
     required this.glowRadius,
     required this.onGlowRadiusChanged,
+    required this.opacity,
+    required this.onOpacityChanged,
   });
 
   @override
@@ -152,6 +156,40 @@ class GeneralTab extends StatelessWidget {
                     flex: 1,
                     child: Text(
                       glowRadius.toStringAsFixed(1),
+                      style: TextStyle(
+                        fontWeight: FontWeight.w400,
+                        fontSize: 18,
+                      ),
+                      textAlign: TextAlign.right,
+                    ),
+                  ),
+                ],
+              ),
+              Row(
+                children: [
+                  Expanded(
+                    flex: 2,
+                    child: Text(
+                      "Opacity",
+                      style: TextStyle(
+                        fontWeight: FontWeight.w400,
+                        fontSize: 18,
+                      ),
+                    ),
+                  ),
+                  Expanded(
+                    flex: 5,
+                    child: Slider(
+                      value: opacity,
+                      min: 0,
+                      max: 1,
+                      onChanged: onOpacityChanged,
+                    ),
+                  ),
+                  Expanded(
+                    flex: 1,
+                    child: Text(
+                      opacity.toStringAsFixed(2),
                       style: TextStyle(
                         fontWeight: FontWeight.w400,
                         fontSize: 18,
