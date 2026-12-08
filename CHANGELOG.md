@@ -13,6 +13,8 @@
 - The glow was drawn in the wrong place when `ContainerOptions.margin` mixed `EdgeInsets` and `EdgeInsetsDirectional` (for example `EdgeInsets.all(16).add(EdgeInsetsDirectional.only(start: 24))`).
 - A transparent `borderSide` color with `GlowLocation.outerOnly` was drawn black.
 - The gradient border was hidden under `ContainerOptions.backgroundColor`. It is now painted over the background, like a `Container` border.
+- A border with `BorderStyle.none` (such as `BorderSide.none`) still drew a thin gradient line.
+- `AnimatedBorderPainter.shouldRepaint` ignored changes to `glowLocation`.
 
 ### Other changes
 

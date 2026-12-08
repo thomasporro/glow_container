@@ -246,4 +246,42 @@ void main() {
       expect(offsetInWidget(tester), const Offset(16, 16));
     });
   });
+
+  group('painter', () {
+    const List<Color> colors = <Color>[_halfRed, _halfBlue];
+    const Size size = Size(100, 100);
+
+    AnimatedBorderPainter painter({
+      BorderSide? borderSide,
+      GlowLocation glowLocation = GlowLocation.borderOnly,
+    }) => AnimatedBorderPainter(
+      angle: 0,
+      gradientColors: colors,
+      borderSide: borderSide,
+      glowLocation: glowLocation,
+    );
+
+    test('BorderSide.none draws no border', () {
+      expect(
+        (Canvas canvas) =>
+            painter(borderSide: BorderSide.none).paint(canvas, size),
+        paintsNothing,
+      );
+    });
+
+    test('a zero-width solid border is still drawn as a hairline', () {
+      expect(
+        (Canvas canvas) =>
+            painter(borderSide: const BorderSide(width: 0)).paint(canvas, size),
+        paints..rrect(strokeWidth: 0),
+      );
+    });
+
+    test('changing only glowLocation repaints', () {
+      expect(
+        painter(glowLocation: GlowLocation.outerOnly).shouldRepaint(painter()),
+        isTrue,
+      );
+    });
+  });
 }
