@@ -124,9 +124,6 @@ class GlowContainer extends StatefulWidget {
 
 class _GlowContainerState extends State<GlowContainer>
     with TickerProviderStateMixin {
-  // The maximum alpha value
-  static const int _maxAlpha = 255;
-
   // The glow colors actually used in the Painter
   late List<Color> _glowColors;
 
@@ -134,9 +131,8 @@ class _GlowContainerState extends State<GlowContainer>
   late AnimationController _rotationController;
   late Animation<double> _angleAnimation;
 
-  // The transition controller
+  // The transition controller: 0 shows the animated border, 1 the static one
   late AnimationController _transitionController;
-  late Animation<double> _transitionAnimation;
 
   @override
   void initState() {
@@ -162,21 +158,15 @@ class _GlowContainerState extends State<GlowContainer>
       duration: widget.transitionDuration,
     );
 
-    _transitionAnimation = Tween<double>(
-      begin: 0,
-      end: _maxAlpha.toDouble(),
-    ).animate(_transitionController);
-
     if (widget.showAnimatedBorder &&
         widget.gradientColors.length > 1 &&
         widget.enableRotationAnimation) {
       _rotationController.repeat();
     }
 
-    // If the widget's showAnimatedBorder is false, the transition animation
-    // should be set to the maximum alpha value since the colors are not visible
+    // If the widget's showAnimatedBorder is false, start on the static border
     if (!widget.showAnimatedBorder) {
-      _transitionController.value = _maxAlpha.toDouble();
+      _transitionController.value = 1;
     }
   }
 
@@ -252,7 +242,7 @@ class _GlowContainerState extends State<GlowContainer>
 
   @override
   Widget build(BuildContext context) => AnimatedBuilder(
-        animation: _transitionAnimation,
+        animation: _transitionController,
         builder: (BuildContext context, Widget? child) =>
             AnimatedBuilder(
           animation: _rotationController,
@@ -268,8 +258,10 @@ class _GlowContainerState extends State<GlowContainer>
               glowRadius: widget.glowRadius,
               gradientColors: _glowColors
                   .map(
-                    (Color c) => c.withAlpha(
-                      _maxAlpha - _transitionAnimation.value.toInt(),
+                    // Scale the user's alpha so translucent colors stay
+                    // translucent.
+                    (Color c) => c.withValues(
+                      alpha: c.a * (1 - _transitionController.value),
                     ),
                   )
                   .toList(),
@@ -286,11 +278,12 @@ class _GlowContainerState extends State<GlowContainer>
               decoration: BoxDecoration(
                 border: Border.all(
                   width: widget.containerOptions.borderSide.width,
-                  color: widget.containerOptions.borderSide.color.withAlpha(
-                    widget.glowLocation == GlowLocation.outerOnly
-                        ? _maxAlpha
-                        : _transitionAnimation.value.toInt(),
-                  ),
+                  color: widget.glowLocation == GlowLocation.outerOnly
+                      ? widget.containerOptions.borderSide.color
+                      : widget.containerOptions.borderSide.color.withValues(
+                          alpha: widget.containerOptions.borderSide.color.a *
+                              _transitionController.value,
+                        ),
                   strokeAlign: widget.containerOptions.borderSide.strokeAlign,
                   style: widget.containerOptions.borderSide.style,
                 ),
