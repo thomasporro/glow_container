@@ -59,10 +59,14 @@ class GeneralTab extends StatelessWidget {
                             .map((e) => e == glowLocation)
                             .toList(),
                         constraints: BoxConstraints.expand(
+                          // The first frame can have a zero width; never go
+                          // negative.
                           width:
-                              (constraints.maxWidth -
-                                  (GlowLocation.values.length - 1) * 4) /
-                              GlowLocation.values.length,
+                              ((constraints.maxWidth -
+                                          (GlowLocation.values.length - 1) *
+                                              4) /
+                                      GlowLocation.values.length)
+                                  .clamp(0.0, double.infinity),
                           height: 40,
                         ),
                         borderRadius: BorderRadius.circular(8),
