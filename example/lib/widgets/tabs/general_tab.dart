@@ -46,39 +46,41 @@ class GeneralTab extends StatelessWidget {
                 children: [
                   Text(
                     "Glow Location",
-                    style: TextStyle(
-                      fontWeight: FontWeight.w400,
-                      fontSize: 18,
-                    ),
+                    style: TextStyle(fontWeight: FontWeight.w400, fontSize: 18),
                   ),
                   SizedBox(height: 8),
-                  LayoutBuilder(builder: (context, constraints) {
-                    return ToggleButtons(
-                      onPressed: (int index) {
-                        onGlowLocationChanged(GlowLocation.values[index]);
-                      },
-                      isSelected: GlowLocation.values
-                          .map((e) => e == glowLocation)
-                          .toList(),
-                      constraints: BoxConstraints.expand(
-                        width: (constraints.maxWidth -
-                                (GlowLocation.values.length - 1) * 4) /
-                            GlowLocation.values.length,
-                        height: 40,
-                      ),
-                      borderRadius: BorderRadius.circular(8),
-                      selectedBorderColor: Theme.of(context).colorScheme.primary,
-                      selectedColor: Theme.of(context).colorScheme.onPrimary,
-                      fillColor: Theme.of(context).colorScheme.primary,
-                      children: GlowLocation.values.map((location) {
-                        return Text(
-                          location.toString().split('.').last,
-                          style: TextStyle(fontSize: 14),
-                          textAlign: TextAlign.center,
-                        );
-                      }).toList(),
-                    );
-                  }),
+                  LayoutBuilder(
+                    builder: (context, constraints) {
+                      return ToggleButtons(
+                        onPressed: (int index) {
+                          onGlowLocationChanged(GlowLocation.values[index]);
+                        },
+                        isSelected: GlowLocation.values
+                            .map((e) => e == glowLocation)
+                            .toList(),
+                        constraints: BoxConstraints.expand(
+                          width:
+                              (constraints.maxWidth -
+                                  (GlowLocation.values.length - 1) * 4) /
+                              GlowLocation.values.length,
+                          height: 40,
+                        ),
+                        borderRadius: BorderRadius.circular(8),
+                        selectedBorderColor: Theme.of(context)
+                            .colorScheme
+                            .primary,
+                        selectedColor: Theme.of(context).colorScheme.onPrimary,
+                        fillColor: Theme.of(context).colorScheme.primary,
+                        children: GlowLocation.values.map((location) {
+                          return Text(
+                            location.toString().split('.').last,
+                            style: TextStyle(fontSize: 14),
+                            textAlign: TextAlign.center,
+                          );
+                        }).toList(),
+                      );
+                    },
+                  ),
                 ],
               ),
               SizedBox(height: 16),

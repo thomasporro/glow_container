@@ -1,7 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
 extension ColorExtension on Color {
-  String toHexString() => '#${r.round().toRadixString(16).padLeft(2, '0')}${g.round().toRadixString(16).padLeft(2, '0')}${b.round().toRadixString(16).padLeft(2, '0')}'.toUpperCase();
+  String toHexString() =>
+      '#${r.round().toRadixString(16).padLeft(2, '0')}${g.round().toRadixString(16).padLeft(2, '0')}${b.round().toRadixString(16).padLeft(2, '0')}'
+          .toUpperCase();
 }
 
 class ContainerTab extends StatelessWidget {
@@ -47,10 +49,7 @@ class ContainerTab extends StatelessWidget {
             children: [
               Text(
                 "Size",
-                style: TextStyle(
-                  fontWeight: FontWeight.w600,
-                  fontSize: 20,
-                ),
+                style: TextStyle(fontWeight: FontWeight.w600, fontSize: 20),
               ),
               SizedBox(height: 8),
               Row(
@@ -128,10 +127,7 @@ class ContainerTab extends StatelessWidget {
               SizedBox(height: 16),
               Text(
                 "Appearance",
-                style: TextStyle(
-                  fontWeight: FontWeight.w600,
-                  fontSize: 20,
-                ),
+                style: TextStyle(fontWeight: FontWeight.w600, fontSize: 20),
               ),
               SizedBox(height: 8),
               Row(
@@ -154,9 +150,7 @@ class ContainerTab extends StatelessWidget {
                         color: Theme.of(context).colorScheme.surface,
                         borderRadius: BorderRadius.circular(8),
                         border: Border.all(
-                          color: Theme.of(context)
-                              .colorScheme
-                              .outline
+                          color: Theme.of(context).colorScheme.outline
                               .withValues(alpha: 128),
                         ),
                       ),
@@ -167,9 +161,7 @@ class ContainerTab extends StatelessWidget {
                         underline: SizedBox(),
                         icon: Icon(
                           Icons.arrow_drop_down,
-                          color: Theme.of(context)
-                              .colorScheme
-                              .onSurface
+                          color: Theme.of(context).colorScheme.onSurface
                               .withValues(alpha: 204),
                         ),
                         onChanged: onAlignmentChanged,
@@ -227,9 +219,7 @@ class ContainerTab extends StatelessWidget {
                         color: Theme.of(context).colorScheme.surface,
                         borderRadius: BorderRadius.circular(8),
                         border: Border.all(
-                          color: Theme.of(context)
-                              .colorScheme
-                              .outline
+                          color: Theme.of(context).colorScheme.outline
                               .withValues(alpha: 128),
                         ),
                       ),
@@ -241,7 +231,8 @@ class ContainerTab extends StatelessWidget {
                             decoration: BoxDecoration(
                               color: backgroundColor ?? Colors.transparent,
                               borderRadius: BorderRadius.horizontal(
-                                  left: Radius.circular(7)),
+                                left: Radius.circular(7),
+                              ),
                               border: backgroundColor == null
                                   ? Border.all(
                                       color: Theme.of(context)
@@ -254,23 +245,23 @@ class ContainerTab extends StatelessWidget {
                             child: backgroundColor == null
                                 ? Icon(
                                     Icons.format_color_fill,
-                                    color:
-                                        Theme.of(context).colorScheme.outline,
+                                    color: Theme.of(context)
+                                        .colorScheme
+                                        .outline,
                                   )
                                 : null,
                           ),
                           Container(
                             width: 1,
                             height: 32,
-                            color: Theme.of(context)
-                                .colorScheme
-                                .outline
+                            color: Theme.of(context).colorScheme.outline
                                 .withValues(alpha: 51),
                           ),
                           Expanded(
                             child: Padding(
-                              padding:
-                                  const EdgeInsets.symmetric(horizontal: 12),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                              ),
                               child: Row(
                                 children: [
                                   Text(
@@ -289,7 +280,9 @@ class ContainerTab extends StatelessWidget {
                                     child: TextField(
                                       controller: TextEditingController(
                                         text: backgroundColor != null
-                                            ? backgroundColor!.toHexString().substring(1)
+                                            ? backgroundColor!
+                                                  .toHexString()
+                                                  .substring(1)
                                             : '',
                                       ),
                                       style: TextStyle(
@@ -325,8 +318,9 @@ class ContainerTab extends StatelessWidget {
 
                                         if (hex.length == 8) {
                                           try {
-                                            final color =
-                                                Color(int.parse('0x$hex'));
+                                            final color = Color(
+                                              int.parse('0x$hex'),
+                                            );
                                             onBackgroundColorChanged(color);
                                           } catch (e) {
                                             // Invalid hex color
@@ -344,9 +338,7 @@ class ContainerTab extends StatelessWidget {
                               icon: Icon(
                                 Icons.clear,
                                 size: 20,
-                                color: Theme.of(context)
-                                    .colorScheme
-                                    .onSurface
+                                color: Theme.of(context).colorScheme.onSurface
                                     .withValues(alpha: 102),
                               ),
                               onPressed: () => onBackgroundColorChanged(null),

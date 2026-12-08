@@ -1,5 +1,25 @@
 # Changelog
 
+## 2.0.0
+
+### Breaking changes
+
+- Require Dart 3.13 and Flutter 3.47 or newer.
+- `AnimatedBorderPainter` no longer takes `margin` or `textDirection`. The painter now always draws on the visible box; `GlowContainer` applies `ContainerOptions.margin` around it. Code that only uses `GlowContainer` is not affected.
+- Translucent colors are now drawn translucent. The alpha of `gradientColors` and of `ContainerOptions.borderSide.color` used to be replaced during the border transition, so they were always drawn fully opaque.
+
+### Fixes
+
+- The glow was drawn in the wrong place when `ContainerOptions.margin` mixed `EdgeInsets` and `EdgeInsetsDirectional` (for example `EdgeInsets.all(16).add(EdgeInsetsDirectional.only(start: 24))`).
+- A transparent `borderSide` color with `GlowLocation.outerOnly` was drawn black.
+- The gradient border was hidden under `ContainerOptions.backgroundColor`. It is now painted over the background, like a `Container` border.
+
+### Other changes
+
+- The package now imports only `package:flutter/widgets.dart` and depends on neither `material_ui` nor `cupertino_ui`.
+- The example app uses `package:material_ui` and has a new opacity slider in the General tab.
+- Added widget tests.
+
 ## 1.1.0
 
 - zontreck: Implement #1: Animation rotation can now be turned off via a toggle
