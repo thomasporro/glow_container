@@ -11,6 +11,7 @@ Widget _app({
   BorderSide borderSide = const BorderSide(),
   GlowLocation glowLocation = GlowLocation.both,
   bool showAnimatedBorder = true,
+  bool enableRotationAnimation = true,
   EdgeInsetsGeometry? margin,
   TextDirection textDirection = TextDirection.ltr,
 }) => Directionality(
@@ -20,6 +21,7 @@ Widget _app({
       gradientColors: gradientColors,
       glowLocation: glowLocation,
       showAnimatedBorder: showAnimatedBorder,
+      enableRotationAnimation: enableRotationAnimation,
       containerOptions: ContainerOptions(
         width: 100,
         height: 100,
@@ -94,6 +96,73 @@ void main() {
       for (final Color c in _painterOf(tester).gradientColors) {
         expect(c.a, 0);
       }
+    });
+  });
+
+  // transientCallbackCount counts running tickers: > 0 means an animation is
+  // still playing, 0 means every controller is stopped.
+  group('animation state', () {
+    const Duration fade = Duration(milliseconds: 300);
+
+    double angleOf(WidgetTester tester) => _painterOf(tester).angle;
+
+    testWidgets(
+      'hiding the border keeps rotating during the fade, then stops',
+      (WidgetTester tester) async {
+        await tester.pumpWidget(_app());
+        expect(tester.binding.transientCallbackCount, greaterThan(0));
+
+        await tester.pumpWidget(_app(showAnimatedBorder: false));
+        await tester.pump(fade ~/ 2);
+        final double midFadeAngle = angleOf(tester);
+        await tester.pump(const Duration(milliseconds: 50));
+        expect(angleOf(tester), isNot(midFadeAngle));
+
+        await tester.pump(fade);
+        expect(tester.binding.transientCallbackCount, 0);
+      },
+    );
+
+    testWidgets('showing the border again restarts the rotation', (
+      WidgetTester tester,
+    ) async {
+      await tester.pumpWidget(_app(showAnimatedBorder: false));
+      expect(tester.binding.transientCallbackCount, 0);
+
+      await tester.pumpWidget(_app());
+      await tester.pump(fade * 2);
+      expect(tester.binding.transientCallbackCount, greaterThan(0));
+    });
+
+    testWidgets('showing the border mid-fade does not stop the rotation', (
+      WidgetTester tester,
+    ) async {
+      await tester.pumpWidget(_app());
+      await tester.pumpWidget(_app(showAnimatedBorder: false));
+      await tester.pump(fade ~/ 2);
+
+      await tester.pumpWidget(_app());
+      await tester.pump(fade * 2);
+      expect(tester.binding.transientCallbackCount, greaterThan(0));
+    });
+
+    testWidgets('disabling rotation stops the ticker and freezes the angle', (
+      WidgetTester tester,
+    ) async {
+      await tester.pumpWidget(_app());
+      await tester.pumpWidget(_app(enableRotationAnimation: false));
+      expect(tester.binding.transientCallbackCount, 0);
+
+      final double angle = angleOf(tester);
+      await tester.pump(const Duration(seconds: 1));
+      expect(angleOf(tester), angle);
+    });
+
+    testWidgets('a single color never starts the rotation', (
+      WidgetTester tester,
+    ) async {
+      await tester.pumpWidget(_app(gradientColors: const <Color>[_halfRed]));
+      expect(tester.binding.transientCallbackCount, 0);
     });
   });
 
