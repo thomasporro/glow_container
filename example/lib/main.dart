@@ -37,45 +37,50 @@ class MyHomePage extends StatefulWidget {
 }
 
 class _MyHomePageState extends State<MyHomePage> {
+  // Preview
+  bool _rtl = false;
+  bool _darkPreview = false;
+
+  // General
   bool _showGlowingBorder = true;
-  bool _animated = true;
-  double _borderWidth = 1;
-  double _borderRadius = 8;
-  bool _perCorner = false;
-  double _glowRadius = 4;
-  Duration _rotationDuration = const Duration(milliseconds: 2000);
-  Duration _transitionDuration = const Duration(milliseconds: 300);
-  int _numberOfColors = 3;
   GlowLocation _glowLocation = GlowLocation.both;
+  String _palette = glowPalettes.keys.first;
+  int _numberOfColors = 3;
+  double _glowRadius = 4;
   double _opacity = 1;
 
-  // Container options
-  double? _width = 200;
-  double? _height = 50;
+  // Border
+  double _borderWidth = 1;
+  double _borderRadius = 8;
+  Color _borderColor = Colors.black;
+  bool _perCorner = false;
+
+  // Container
+  double _width = 200;
+  double _height = 50;
+  bool _constrained = false;
+  double _padding = 0;
+  double _margin = 0;
   AlignmentGeometry? _alignment = Alignment.center;
+  Clip _clipBehavior = Clip.none;
   Color? _backgroundColor;
-  BoxConstraints? _constraints;
   bool _gradient = false;
+  bool _image = false;
+  BlendMode? _blendMode;
   bool _shadow = false;
   bool _foreground = false;
   double _rotation = 0;
   double _scale = 1;
 
-  static const _glowColors = [
-    Colors.red,
-    Colors.green,
-    Colors.blue,
-    Colors.red,
-    Colors.blue,
-    Colors.yellow,
-    Colors.green,
-    Colors.purple,
-    Colors.orange,
-    Colors.pink,
-  ];
+  // Animation
+  bool _animated = true;
+  Duration _rotationDuration = const Duration(milliseconds: 2000);
+  Duration _transitionDuration = const Duration(milliseconds: 300);
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+
     // Directional: the corners swap in right-to-left layouts, and the glow
     // follows them.
     final BorderRadiusGeometry borderRadius = _perCorner
@@ -87,88 +92,114 @@ class _MyHomePageState extends State<MyHomePage> {
 
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
+        backgroundColor: colorScheme.inversePrimary,
         title: Text(widget.title),
+        actions: [
+          IconButton(
+            tooltip: 'Right-to-left preview',
+            isSelected: _rtl,
+            icon: const Icon(Icons.format_textdirection_l_to_r),
+            selectedIcon: const Icon(Icons.format_textdirection_r_to_l),
+            onPressed: () => setState(() => _rtl = !_rtl),
+          ),
+          IconButton(
+            tooltip: 'Dark preview',
+            isSelected: _darkPreview,
+            icon: const Icon(Icons.dark_mode_outlined),
+            selectedIcon: const Icon(Icons.dark_mode),
+            onPressed: () => setState(() => _darkPreview = !_darkPreview),
+          ),
+        ],
       ),
+      // Edge to edge: the tab lists scroll under the navigation bar and pad
+      // themselves by its inset instead.
       body: SafeArea(
+        bottom: false,
         child: Column(
           children: [
             Container(
-              height: 200,
+              height: 240,
               margin: const EdgeInsets.only(top: 8.0, left: 8.0, right: 8.0),
+              alignment: Alignment.center,
               decoration: BoxDecoration(
+                color: _darkPreview ? Colors.black : null,
                 borderRadius: BorderRadius.circular(8),
-                border: Border.all(
-                  color: Theme.of(context).colorScheme.outline,
-                  width: 2,
-                ),
+                border: Border.all(color: colorScheme.outline, width: 2),
               ),
-              child: Center(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 24.0),
-                  child: Center(
-                    child: Padding(
-                      padding: const EdgeInsets.all(8.0),
-                      child: GlowContainer(
-                        glowLocation: _glowLocation,
-                        enableRotationAnimation: _animated,
-                        containerOptions: ContainerOptions(
-                          borderRadius: borderRadius,
-                          alignment: _alignment,
-                          backgroundColor: _backgroundColor,
-                          constraints: _constraints,
-                          width: _width,
-                          height: _height,
-                          gradient: _gradient
-                              ? const LinearGradient(
-                                  colors: [Colors.teal, Colors.indigo],
-                                )
-                              : null,
-                          boxShadow: _shadow
-                              ? const [
-                                  BoxShadow(
-                                    color: Colors.black54,
-                                    blurRadius: 8,
-                                    offset: Offset(0, 4),
-                                  ),
-                                ]
-                              : null,
-                          foregroundDecoration: _foreground
-                              ? BoxDecoration(
-                                  color: Colors.white.withValues(alpha: 0.4),
-                                  // Not rounded by ContainerOptions, like in
-                                  // a Container.
-                                  borderRadius: borderRadius,
-                                )
-                              : null,
-                          // The glow is transformed with the box.
-                          transform: Matrix4.rotationZ(
-                            _rotation * math.pi / 180,
-                          )..scaleByDouble(_scale, _scale, 1, 1),
-                          transformAlignment: Alignment.center,
-                          borderSide: BorderSide(
-                            // Without the gradient border, the border is not
-                            // part of the glow, so the opacity slider leaves
-                            // it alone.
-                            color: Color(0xFF000000).withValues(
-                              alpha: _glowLocation.border ? _opacity : 1,
+              child: Directionality(
+                textDirection: _rtl ? TextDirection.rtl : TextDirection.ltr,
+                child: GlowContainer(
+                  glowLocation: _glowLocation,
+                  enableRotationAnimation: _animated,
+                  containerOptions: ContainerOptions(
+                    borderRadius: borderRadius,
+                    alignment: _alignment,
+                    backgroundColor: _backgroundColor,
+                    constraints: _constrained
+                        ? const BoxConstraints(maxWidth: 150, maxHeight: 80)
+                        : null,
+                    width: _width,
+                    height: _height,
+                    padding: EdgeInsets.all(_padding),
+                    margin: EdgeInsets.all(_margin),
+                    clipBehavior: _clipBehavior,
+                    gradient: _gradient
+                        ? const LinearGradient(
+                            colors: [Colors.teal, Colors.indigo],
+                          )
+                        : null,
+                    image: _image
+                        ? const DecorationImage(
+                            image: AssetImage('assets/stripes.png'),
+                            repeat: ImageRepeat.repeat,
+                          )
+                        : null,
+                    backgroundBlendMode: _blendMode,
+                    boxShadow: _shadow
+                        ? const [
+                            BoxShadow(
+                              color: Colors.black54,
+                              blurRadius: 8,
+                              offset: Offset(0, 4),
                             ),
-                            width: _borderWidth,
-                          ),
-                        ),
-                        gradientColors: _glowColors
-                            .take(_numberOfColors)
-                            .map((c) => c.withValues(alpha: _opacity))
-                            .toList(),
-                        glowRadius: _glowRadius,
-                        showAnimatedBorder: _showGlowingBorder,
-                        rotationDuration: _rotationDuration,
-                        transitionDuration: _transitionDuration,
-                        child: Text(
-                          'Glow Container',
-                          style: TextStyle(fontSize: 24),
-                        ),
+                          ]
+                        : null,
+                    foregroundDecoration: _foreground
+                        ? BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.4),
+                            // Not rounded by ContainerOptions, like in a
+                            // Container.
+                            borderRadius: borderRadius,
+                          )
+                        : null,
+                    // The glow is transformed with the box.
+                    transform: Matrix4.rotationZ(_rotation * math.pi / 180)
+                      ..scaleByDouble(_scale, _scale, 1, 1),
+                    transformAlignment: Alignment.center,
+                    borderSide: BorderSide(
+                      // Without the gradient border, the border is not part
+                      // of the glow, so the opacity slider leaves it alone.
+                      color: _borderColor.withValues(
+                        alpha:
+                            _borderColor.a *
+                            (_glowLocation.border ? _opacity : 1),
                       ),
+                      width: _borderWidth,
+                    ),
+                  ),
+                  gradientColors: glowPalettes[_palette]!
+                      .take(_numberOfColors)
+                      .map((c) => c.withValues(alpha: _opacity))
+                      .toList(),
+                  glowRadius: _glowRadius,
+                  showAnimatedBorder: _showGlowingBorder,
+                  rotationDuration: _rotationDuration,
+                  transitionDuration: _transitionDuration,
+                  child: Text(
+                    'Glow Container',
+                    style: TextStyle(
+                      fontSize: 24,
+                      color: _darkPreview ? Colors.white : null,
                     ),
                   ),
                 ),
@@ -179,7 +210,7 @@ class _MyHomePageState extends State<MyHomePage> {
                 length: 4,
                 child: Column(
                   children: [
-                    TabBar(
+                    const TabBar(
                       tabs: [
                         Tab(text: 'General'),
                         Tab(text: 'Border'),
@@ -192,137 +223,94 @@ class _MyHomePageState extends State<MyHomePage> {
                         children: [
                           GeneralTab(
                             showGlowingBorder: _showGlowingBorder,
-                            onShowGlowingBorderChanged: (value) {
-                              setState(() {
-                                _showGlowingBorder = value;
-                              });
-                            },
+                            onShowGlowingBorderChanged: (v) =>
+                                setState(() => _showGlowingBorder = v),
                             glowLocation: _glowLocation,
-                            onGlowLocationChanged: (value) {
-                              setState(() {
-                                _glowLocation = value;
-                              });
-                            },
+                            onGlowLocationChanged: (v) =>
+                                setState(() => _glowLocation = v),
+                            palette: _palette,
+                            onPaletteChanged: (v) => setState(() {
+                              _palette = v;
+                              _numberOfColors = math.min(
+                                _numberOfColors,
+                                glowPalettes[v]!.length,
+                              );
+                            }),
                             numberOfColors: _numberOfColors,
-                            onNumberOfColorsChanged: (value) {
-                              setState(() {
-                                _numberOfColors = value;
-                              });
-                            },
+                            onNumberOfColorsChanged: (v) =>
+                                setState(() => _numberOfColors = v),
                             glowRadius: _glowRadius,
-                            onGlowRadiusChanged: (value) {
-                              setState(() {
-                                _glowRadius = value;
-                              });
-                            },
+                            onGlowRadiusChanged: (v) =>
+                                setState(() => _glowRadius = v),
                             opacity: _opacity,
-                            onOpacityChanged: (value) {
-                              setState(() {
-                                _opacity = value;
-                              });
-                            },
+                            onOpacityChanged: (v) =>
+                                setState(() => _opacity = v),
                           ),
                           BorderTab(
                             borderWidth: _borderWidth,
-                            onBorderWidthChanged: (value) {
-                              setState(() {
-                                _borderWidth = value;
-                              });
-                            },
+                            onBorderWidthChanged: (v) =>
+                                setState(() => _borderWidth = v),
                             borderRadius: _borderRadius,
-                            onBorderRadiusChanged: (value) {
-                              setState(() {
-                                _borderRadius = value;
-                              });
-                            },
+                            onBorderRadiusChanged: (v) =>
+                                setState(() => _borderRadius = v),
+                            borderColor: _borderColor,
+                            onBorderColorChanged: (v) =>
+                                setState(() => _borderColor = v),
                             perCorner: _perCorner,
-                            onPerCornerChanged: (value) {
-                              setState(() {
-                                _perCorner = value;
-                              });
-                            },
+                            onPerCornerChanged: (v) =>
+                                setState(() => _perCorner = v),
                           ),
                           ContainerTab(
                             width: _width,
+                            onWidthChanged: (v) => setState(() => _width = v),
                             height: _height,
-                            onWidthChanged: (value) {
-                              setState(() {
-                                _width = value;
-                              });
-                            },
-                            onHeightChanged: (value) {
-                              setState(() {
-                                _height = value;
-                              });
-                            },
+                            onHeightChanged: (v) => setState(() => _height = v),
+                            constrained: _constrained,
+                            onConstrainedChanged: (v) =>
+                                setState(() => _constrained = v),
+                            padding: _padding,
+                            onPaddingChanged: (v) =>
+                                setState(() => _padding = v),
+                            margin: _margin,
+                            onMarginChanged: (v) => setState(() => _margin = v),
                             alignment: _alignment,
-                            onAlignmentChanged: (value) {
-                              setState(() {
-                                _alignment = value;
-                              });
-                            },
+                            onAlignmentChanged: (v) =>
+                                setState(() => _alignment = v),
+                            clipBehavior: _clipBehavior,
+                            onClipBehaviorChanged: (v) =>
+                                setState(() => _clipBehavior = v),
                             backgroundColor: _backgroundColor,
-                            onBackgroundColorChanged: (value) {
-                              setState(() {
-                                _backgroundColor = value;
-                              });
-                            },
-                            constraints: _constraints,
-                            onConstraintsChanged: (value) {
-                              setState(() {
-                                _constraints = value;
-                              });
-                            },
+                            onBackgroundColorChanged: (v) =>
+                                setState(() => _backgroundColor = v),
                             gradient: _gradient,
-                            onGradientChanged: (value) {
-                              setState(() {
-                                _gradient = value;
-                              });
-                            },
+                            onGradientChanged: (v) =>
+                                setState(() => _gradient = v),
+                            image: _image,
+                            onImageChanged: (v) => setState(() => _image = v),
+                            blendMode: _blendMode,
+                            onBlendModeChanged: (v) =>
+                                setState(() => _blendMode = v),
                             shadow: _shadow,
-                            onShadowChanged: (value) {
-                              setState(() {
-                                _shadow = value;
-                              });
-                            },
+                            onShadowChanged: (v) => setState(() => _shadow = v),
                             foreground: _foreground,
-                            onForegroundChanged: (value) {
-                              setState(() {
-                                _foreground = value;
-                              });
-                            },
+                            onForegroundChanged: (v) =>
+                                setState(() => _foreground = v),
                             rotation: _rotation,
-                            onRotationChanged: (value) {
-                              setState(() {
-                                _rotation = value;
-                              });
-                            },
+                            onRotationChanged: (v) =>
+                                setState(() => _rotation = v),
                             scale: _scale,
-                            onScaleChanged: (value) {
-                              setState(() {
-                                _scale = value;
-                              });
-                            },
+                            onScaleChanged: (v) => setState(() => _scale = v),
                           ),
                           AnimationTab(
                             rotationDuration: _rotationDuration,
-                            onRotationDurationChanged: (value) {
-                              setState(() {
-                                _rotationDuration = value;
-                              });
-                            },
+                            onRotationDurationChanged: (v) =>
+                                setState(() => _rotationDuration = v),
                             transitionDuration: _transitionDuration,
-                            onTransitionDurationChanged: (value) {
-                              setState(() {
-                                _transitionDuration = value;
-                              });
-                            },
-                            onChangeAnimated: (p0) {
-                              setState(() {
-                                _animated = p0;
-                              });
-                            },
+                            onTransitionDurationChanged: (v) =>
+                                setState(() => _transitionDuration = v),
                             animated: _animated,
+                            onChangeAnimated: (v) =>
+                                setState(() => _animated = v),
                           ),
                         ],
                       ),

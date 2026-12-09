@@ -1,12 +1,23 @@
+import 'package:example/widgets/controls.dart';
 import 'package:material_ui/material_ui.dart';
+
+const Map<String, Color> borderColors = {
+  'Black': Colors.black,
+  'White': Colors.white,
+  'Grey': Colors.grey,
+  'Amber': Colors.amber,
+  'Transparent': Colors.transparent,
+};
 
 class BorderTab extends StatelessWidget {
   final double borderWidth;
-  final Function(double) onBorderWidthChanged;
+  final ValueChanged<double> onBorderWidthChanged;
   final double borderRadius;
-  final Function(double) onBorderRadiusChanged;
+  final ValueChanged<double> onBorderRadiusChanged;
   final bool perCorner;
-  final Function(bool) onPerCornerChanged;
+  final ValueChanged<bool> onPerCornerChanged;
+  final Color borderColor;
+  final ValueChanged<Color> onBorderColorChanged;
 
   const BorderTab({
     super.key,
@@ -16,106 +27,38 @@ class BorderTab extends StatelessWidget {
     required this.onBorderRadiusChanged,
     required this.perCorner,
     required this.onPerCornerChanged,
+    required this.borderColor,
+    required this.onBorderColorChanged,
   });
 
   @override
   Widget build(BuildContext context) {
-    return ListView(
-      padding: const EdgeInsets.all(8.0),
+    return TabBody(
       children: [
-        Container(
-          padding: const EdgeInsets.all(8.0),
-          decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.surfaceContainer,
-            borderRadius: BorderRadius.circular(8),
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Row(
-                children: [
-                  Expanded(
-                    flex: 3,
-                    child: Text(
-                      "Width",
-                      style: TextStyle(
-                        fontWeight: FontWeight.w400,
-                        fontSize: 18,
-                      ),
-                    ),
-                  ),
-                  Expanded(
-                    flex: 5,
-                    child: Slider(
-                      value: borderWidth,
-                      min: 1,
-                      max: 20,
-                      onChanged: onBorderWidthChanged,
-                    ),
-                  ),
-                  Expanded(
-                    flex: 1,
-                    child: Text(
-                      borderWidth.toStringAsFixed(1),
-                      style: TextStyle(
-                        fontWeight: FontWeight.w400,
-                        fontSize: 18,
-                      ),
-                      textAlign: TextAlign.right,
-                    ),
-                  ),
-                ],
-              ),
-              Row(
-                children: [
-                  Expanded(
-                    flex: 3,
-                    child: Text(
-                      "Radius",
-                      style: TextStyle(
-                        fontWeight: FontWeight.w400,
-                        fontSize: 18,
-                      ),
-                    ),
-                  ),
-                  Expanded(
-                    flex: 5,
-                    child: Slider(
-                      value: borderRadius,
-                      min: 0,
-                      max: 40,
-                      onChanged: onBorderRadiusChanged,
-                    ),
-                  ),
-                  Expanded(
-                    flex: 1,
-                    child: Text(
-                      borderRadius.toStringAsFixed(1),
-                      style: TextStyle(
-                        fontWeight: FontWeight.w400,
-                        fontSize: 18,
-                      ),
-                      textAlign: TextAlign.right,
-                    ),
-                  ),
-                ],
-              ),
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      "Only top start and bottom end corners",
-                      style: TextStyle(
-                        fontWeight: FontWeight.w400,
-                        fontSize: 18,
-                      ),
-                    ),
-                  ),
-                  Switch(value: perCorner, onChanged: onPerCornerChanged),
-                ],
-              ),
-            ],
-          ),
+        LabeledSlider(
+          label: "Width",
+          value: borderWidth,
+          min: 1,
+          max: 20,
+          onChanged: onBorderWidthChanged,
+        ),
+        LabeledSlider(
+          label: "Radius",
+          value: borderRadius,
+          min: 0,
+          max: 40,
+          onChanged: onBorderRadiusChanged,
+        ),
+        LabeledDropdown<Color>(
+          label: "Color",
+          value: borderColor,
+          options: borderColors,
+          onChanged: onBorderColorChanged,
+        ),
+        LabeledSwitch(
+          label: "Only top start and bottom end corners",
+          value: perCorner,
+          onChanged: onPerCornerChanged,
         ),
       ],
     );
