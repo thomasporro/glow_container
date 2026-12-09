@@ -263,37 +263,42 @@ class _GlowContainerState extends State<GlowContainer>
             : null,
         // Only the static border color follows the transition, so only the
         // short show/hide fade rebuilds the container.
-        child: AnimatedBuilder(
-          animation: _transitionController,
-          builder: (BuildContext context, Widget? child) => Container(
-            padding: options.padding,
-            width: options.width,
-            height: options.height,
-            alignment: options.alignment,
-            clipBehavior: options.clipBehavior,
-            constraints: options.constraints,
-            foregroundDecoration: options.foregroundDecoration,
-            decoration: BoxDecoration(
-              border: Border.all(
-                width: borderSide.width,
-                color: !widget.glowLocation.border
-                    ? borderSide.color
-                    : borderSide.color.withValues(
-                        alpha: borderSide.color.a * _transitionController.value,
-                      ),
-                strokeAlign: borderSide.strokeAlign,
-                style: borderSide.style,
+        // Own layer, so the per-frame glow repaint reuses the box and child
+        // instead of painting them again.
+        child: RepaintBoundary(
+          child: AnimatedBuilder(
+            animation: _transitionController,
+            builder: (BuildContext context, Widget? child) => Container(
+              padding: options.padding,
+              width: options.width,
+              height: options.height,
+              alignment: options.alignment,
+              clipBehavior: options.clipBehavior,
+              constraints: options.constraints,
+              foregroundDecoration: options.foregroundDecoration,
+              decoration: BoxDecoration(
+                border: Border.all(
+                  width: borderSide.width,
+                  color: !widget.glowLocation.border
+                      ? borderSide.color
+                      : borderSide.color.withValues(
+                          alpha:
+                              borderSide.color.a * _transitionController.value,
+                        ),
+                  strokeAlign: borderSide.strokeAlign,
+                  style: borderSide.style,
+                ),
+                borderRadius: options.borderRadius,
+                color: options.backgroundColor,
+                gradient: options.gradient,
+                image: options.image,
+                boxShadow: options.boxShadow,
+                backgroundBlendMode: options.backgroundBlendMode,
               ),
-              borderRadius: options.borderRadius,
-              color: options.backgroundColor,
-              gradient: options.gradient,
-              image: options.image,
-              boxShadow: options.boxShadow,
-              backgroundBlendMode: options.backgroundBlendMode,
+              child: child,
             ),
-            child: child,
+            child: widget.child,
           ),
-          child: widget.child,
         ),
       ),
     );

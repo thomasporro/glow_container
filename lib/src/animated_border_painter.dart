@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:glow_container/src/properties/glow_location.dart';
 
@@ -92,6 +93,11 @@ class AnimatedBorderPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
+    // Fully faded out: everything would be transparent, skip the blur work.
+    if (fade.value >= 1) {
+      return;
+    }
+
     // The painter is exactly the size of the visible box: the widget applies
     // the margin outside of it.
     final Rect rect = Offset.zero & size;
@@ -155,7 +161,7 @@ class AnimatedBorderPainter extends CustomPainter {
       oldDelegate.rotation != rotation ||
       oldDelegate.fade != fade ||
       oldDelegate.glowRadius != glowRadius ||
-      oldDelegate.colors != colors ||
+      !listEquals(oldDelegate.colors, colors) ||
       oldDelegate.borderSide != borderSide ||
       oldDelegate.glowLocation != glowLocation;
 }
