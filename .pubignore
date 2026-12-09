@@ -5,6 +5,7 @@
 **/pubspec.lock
 **/doc/api/
 build/
+coverage/
 
 # Not needed to use the package or to read the example on pub.dev. The README
 # loads the GIF from GitHub.

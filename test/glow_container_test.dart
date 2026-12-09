@@ -13,6 +13,8 @@ Widget _app({
   GlowLocation glowLocation = GlowLocation.both,
   bool showAnimatedBorder = true,
   bool enableRotationAnimation = true,
+  Duration rotationDuration = const Duration(seconds: 2),
+  Duration transitionDuration = const Duration(milliseconds: 300),
   EdgeInsetsGeometry? margin,
   TextDirection textDirection = TextDirection.ltr,
   Widget child = const SizedBox(),
@@ -24,6 +26,8 @@ Widget _app({
       glowLocation: glowLocation,
       showAnimatedBorder: showAnimatedBorder,
       enableRotationAnimation: enableRotationAnimation,
+      rotationDuration: rotationDuration,
+      transitionDuration: transitionDuration,
       containerOptions: ContainerOptions(
         width: 100,
         height: 100,
@@ -158,6 +162,44 @@ void main() {
       expect(tester.binding.transientCallbackCount, greaterThan(0));
     });
 
+    testWidgets('a new rotationDuration changes the speed while rotating', (
+      WidgetTester tester,
+    ) async {
+      const Duration step = Duration(milliseconds: 100);
+      await tester.pumpWidget(_app());
+      final double start = angleOf(tester);
+      await tester.pump(step);
+      final double slow = angleOf(tester) - start;
+
+      await tester.pumpWidget(
+        _app(rotationDuration: const Duration(seconds: 1)),
+      );
+      final double restart = angleOf(tester);
+      await tester.pump(step);
+      final double fast = angleOf(tester) - restart;
+
+      expect(fast / slow, closeTo(2, 0.01));
+    });
+
+    testWidgets('a new transitionDuration is used by the next fade', (
+      WidgetTester tester,
+    ) async {
+      await tester.pumpWidget(_app());
+      await tester.pumpWidget(
+        _app(
+          showAnimatedBorder: false,
+          transitionDuration: const Duration(seconds: 1),
+        ),
+      );
+
+      // Past the old 300 ms, the new fade is only half done.
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(_painterOf(tester).fade.value, closeTo(0.5, 0.01));
+
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(_painterOf(tester).fade.value, 1);
+    });
+
     testWidgets('disabling rotation stops the ticker and freezes the angle', (
       WidgetTester tester,
     ) async {
@@ -284,6 +326,13 @@ void main() {
     expect(of(outer: true, border: true), GlowLocation.both);
     expect(of(outer: true, border: true).hashCode, GlowLocation.both.hashCode);
     expect(of(outer: true), isNot(GlowLocation.both));
+  });
+
+  test('GlowLocation describes its parts', () {
+    expect(
+      GlowLocation.both.toString(),
+      'GlowLocation(outer: true, border: true, inner: false)',
+    );
   });
 
   group('margin', () {
