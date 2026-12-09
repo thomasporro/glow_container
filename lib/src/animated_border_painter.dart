@@ -82,20 +82,20 @@ class AnimatedBorderPainter extends CustomPainter {
 
     final Paint gradientPaint = Paint()..shader = shader;
 
-    // The inner glow is a blurred stroke along the inside of the border,
-    // clipped to the box so nothing bleeds outside. Drawn before the border so
-    // the border stays crisp on top of it.
+    // The inner glow mirrors BlurStyle.outer: a ring lying just outside the
+    // box is blurred and clipped to the inside, so the glow starts at half
+    // strength on the edge and fades inward like the outer glow fades
+    // outward. 3 sigma wide is enough for the blur to reach ~0. Drawn before
+    // the border so the border stays crisp on top of it.
     if (glowLocation.inner && glowRadius > 0.0) {
       final RRect innerRect = borderRect.deflate(_hiddenBorderSide.strokeInset);
       final Paint innerPaint = Paint()
         ..shader = shader
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = glowRadius * 2
         ..maskFilter = MaskFilter.blur(BlurStyle.normal, glowRadius);
       canvas
         ..save()
         ..clipRRect(innerRect)
-        ..drawRRect(innerRect, innerPaint)
+        ..drawDRRect(innerRect.inflate(glowRadius * 3), innerRect, innerPaint)
         ..restore();
     }
 
