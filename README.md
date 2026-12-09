@@ -3,7 +3,7 @@
 
 <p align="center">
     <a href="https://pub.dev/packages/glow_container"><img src="https://img.shields.io/pub/v/glow_container.svg?color=blue" alt="Pub package"></a>
-    <a href="https://opensource.org/license/BSD-3-Clause"><img src="https://img.shields.io/badge/License-BSD_3--Clause-orange.svg" alt="License: MIT"></a>
+    <a href="https://opensource.org/license/BSD-3-Clause"><img src="https://img.shields.io/badge/License-BSD_3--Clause-orange.svg" alt="License: BSD-3-Clause"></a>
 </p>
 
 
@@ -22,13 +22,24 @@ A Flutter package that offers a highly customizable container widget with a capt
 - Easy integration with existing Flutter widgets
 - Support for gradient glow effects
 - Customizable border properties (width, color, radius)
+- Depends only on `package:flutter/widgets.dart`, so it works with Material, Cupertino or neither
+
+## Requirements
+
+- Dart 3.13 or newer
+- Flutter 3.47 or newer
+
+```yaml
+dependencies:
+  glow_container: ^2.0.0
+```
 
 ## Usage
 
 In this package you can create a glow container, here is an example of a page with the widget:
 
 ```dart
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:glow_container/glow_container.dart';
 
 class ExampleWidget extends StatelessWidget {
@@ -69,6 +80,34 @@ class ExampleWidget extends StatelessWidget {
 ```
 
 The following code is contained in the [ExampleWidget](./example/lib/example_widget.dart) file.
+
+The example uses `package:material_ui` for `Scaffold`, `Colors` and `Text`. `GlowContainer` itself needs only `package:flutter/widgets.dart`.
+
+### Glow location
+
+`glowLocation` chooses what is drawn with the gradient:
+
+- `GlowLocation.both` (default): the glow outside the box and the gradient border.
+- `GlowLocation.outerOnly`: only the glow outside the box; the border uses `ContainerOptions.borderSide`.
+- `GlowLocation.borderOnly`: only the gradient border, no glow.
+
+The glow is painted behind the container; the gradient border is painted on top of `ContainerOptions.backgroundColor`. A `borderSide` with `BorderStyle.none` (such as `BorderSide.none`) draws no border.
+
+### Margin
+
+`ContainerOptions.margin` is applied outside the glow's box, like `Container.margin`: the glow and the border follow the visible box, not the margin. Directional margins (`EdgeInsetsDirectional`, or a mix with `EdgeInsets`) follow the ambient `Directionality`.
+
+### Translucent colors
+
+The alpha of `gradientColors` and of `ContainerOptions.borderSide.color` is kept, so translucent colors are drawn translucent, also during the border transition.
+
+## Migrating from 1.x
+
+- Upgrade to Dart 3.13 and Flutter 3.47.
+- `AnimatedBorderPainter` is no longer exported. Use `GlowContainer`.
+- Colors with an alpha below 1 were drawn opaque in 1.x and are now drawn translucent. Use opaque colors to keep the old look.
+
+See the [CHANGELOG](./CHANGELOG.md) for the full list of changes.
 
 ## Contributing
 
