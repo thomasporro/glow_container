@@ -27,7 +27,9 @@
 ### Other changes
 
 - Faster animation: the rotating glow now only repaints, inside its own `RepaintBoundary`, instead of rebuilding the whole widget on every frame.
-- The package now imports only `package:flutter/widgets.dart` and depends on neither `material_ui` nor `cupertino_ui`.
+- The box and its child have their own `RepaintBoundary` too, so the rotating glow no longer repaints them (including any `boxShadow` blur) on every frame.
+- A rebuild with the same `gradientColors` no longer repaints the glow, and a fully hidden glow (`showAnimatedBorder: false`) skips its paint work.
+- The package now imports only `package:flutter/widgets.dart` and `package:flutter/foundation.dart`, and depends on neither `material_ui` nor `cupertino_ui`.
 - The example app uses `package:material_ui`, has a new opacity slider in the General tab, and lets you toggle outer, border and inner glow separately.
 - The example app has controls for the new container options: per-corner radius in the Border tab, and gradient, shadow, foreground decoration, rotation and scale in the Container tab.
 - Added widget tests.

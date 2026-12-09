@@ -15,6 +15,7 @@ Widget _app({
   bool enableRotationAnimation = true,
   EdgeInsetsGeometry? margin,
   TextDirection textDirection = TextDirection.ltr,
+  Widget child = const SizedBox(),
 }) => Directionality(
   textDirection: textDirection,
   child: Center(
@@ -29,10 +30,20 @@ Widget _app({
         borderSide: borderSide,
         margin: margin,
       ),
-      child: const SizedBox(),
+      child: child,
     ),
   ),
 );
+
+class _CountingPainter extends CustomPainter {
+  int paints = 0;
+
+  @override
+  void paint(Canvas canvas, Size size) => paints++;
+
+  @override
+  bool shouldRepaint(_CountingPainter oldDelegate) => false;
+}
 
 AnimatedBorderPainter _painterOf(WidgetTester tester) =>
     tester
@@ -172,6 +183,19 @@ void main() {
 
       expect(_painterOf(tester), same(painter));
       expect(painter.angle, isNot(angle));
+    });
+
+    testWidgets('rotating does not repaint the child', (
+      WidgetTester tester,
+    ) async {
+      final _CountingPainter counter = _CountingPainter();
+      await tester.pumpWidget(_app(child: CustomPaint(painter: counter)));
+      final int paints = counter.paints;
+
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.pump(const Duration(milliseconds: 100));
+
+      expect(counter.paints, paints);
     });
 
     testWidgets('a single color never starts the rotation', (
@@ -511,6 +535,28 @@ void main() {
           glowLocation: GlowLocation.borderOnly,
         ).paint(canvas, size),
         paints..rrect(rrect: radius.toRRect(Offset.zero & size)),
+      );
+    });
+
+    test('a fully faded painter draws nothing', () {
+      expect(
+        (Canvas canvas) => AnimatedBorderPainter(
+          colors: colors,
+          fade: kAlwaysCompleteAnimation,
+          glowLocation: GlowLocation.all,
+        ).paint(canvas, size),
+        paintsNothing,
+      );
+    });
+
+    // The widget builds a new colors list on every build.
+    test('equal colors in a new list do not repaint', () {
+      expect(
+        AnimatedBorderPainter(
+          colors: List<Color>.of(colors),
+          glowLocation: GlowLocation.borderOnly,
+        ).shouldRepaint(painter()),
+        isFalse,
       );
     });
 
