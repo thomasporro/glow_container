@@ -6,8 +6,9 @@ import 'package:glow_container/src/properties/glow_location.dart';
 class AnimatedBorderPainter extends CustomPainter {
   /// The constructor for the [AnimatedBorderPainter] class.
   ///
-  /// Inside it uses the provided [rotation], [fade], [radius], [borderSide],
-  /// [glowRadius], and [colors] to draw a rotating gradient border around a
+  /// Inside it uses the provided [rotation], [fade], [borderRadius],
+  /// [borderSide], [glowRadius], and [colors] to draw a rotating gradient
+  /// border around a
   /// rectangular container. In the specific it uses [SweepGradient] to create a
   /// gradient along the border of the container, and uses [MaskFilter.blur] to
   /// apply a blur effect to the gradient to create a glowing effect.
@@ -18,7 +19,7 @@ class AnimatedBorderPainter extends CustomPainter {
     required this.colors,
     this.rotation = kAlwaysDismissedAnimation,
     this.fade = kAlwaysDismissedAnimation,
-    this.radius = 0,
+    this.borderRadius = BorderRadius.zero,
     this.glowRadius = 2.0,
     this.borderSide,
     this.glowLocation = GlowLocation.both,
@@ -31,16 +32,21 @@ class AnimatedBorderPainter extends CustomPainter {
          'AnimatedBorderPainter glowRadius must be greater than or equal to 0',
        ),
        assert(
-         radius >= 0,
-         'AnimatedBorderPainter radius must be greater than or equal to 0',
+         <Radius>[
+           borderRadius.topLeft,
+           borderRadius.topRight,
+           borderRadius.bottomLeft,
+           borderRadius.bottomRight,
+         ].every((Radius r) => r.x >= 0 && r.y >= 0),
+         'AnimatedBorderPainter borderRadius must not be negative',
        ),
        _hiddenBorderSide = borderSide ?? const BorderSide(),
        super(repaint: Listenable.merge(<Listenable>[rotation, fade]));
 
-  /// The radius of the border.
+  /// The radius of each corner of the border.
   ///
-  /// Defaults to 0.
-  final double radius;
+  /// Defaults to [BorderRadius.zero].
+  final BorderRadius borderRadius;
 
   /// The angle of the gradient, in radians.
   ///
@@ -90,7 +96,7 @@ class AnimatedBorderPainter extends CustomPainter {
     // the margin outside of it.
     final Rect rect = Offset.zero & size;
 
-    final RRect borderRect = BorderRadius.circular(radius).toRRect(rect);
+    final RRect borderRect = borderRadius.toRRect(rect);
 
     final Shader shader = SweepGradient(
       colors: gradientColors,
@@ -145,7 +151,7 @@ class AnimatedBorderPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant AnimatedBorderPainter oldDelegate) =>
-      oldDelegate.radius != radius ||
+      oldDelegate.borderRadius != borderRadius ||
       oldDelegate.rotation != rotation ||
       oldDelegate.fade != fade ||
       oldDelegate.glowRadius != glowRadius ||

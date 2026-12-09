@@ -298,6 +298,136 @@ void main() {
     });
   });
 
+  group('container parameters', () {
+    Widget app(
+      ContainerOptions options, {
+      TextDirection textDirection = TextDirection.ltr,
+    }) => Directionality(
+      textDirection: textDirection,
+      child: Align(
+        alignment: Alignment.topLeft,
+        child: GlowContainer(
+          gradientColors: const <Color>[_halfRed, _halfBlue],
+          containerOptions: options,
+          child: const SizedBox(),
+        ),
+      ),
+    );
+
+    final Finder paint = find.descendant(
+      of: find.byType(GlowContainer),
+      matching: find.byType(CustomPaint),
+    );
+
+    BoxDecoration decorationOf(WidgetTester tester) =>
+        tester
+                .widget<Container>(
+                  find.descendant(
+                    of: find.byType(GlowContainer),
+                    matching: find.byType(Container),
+                  ),
+                )
+                .decoration!
+            as BoxDecoration;
+
+    testWidgets('a directional border radius reaches the painter resolved', (
+      WidgetTester tester,
+    ) async {
+      const BorderRadiusDirectional radius = BorderRadiusDirectional.only(
+        topStart: Radius.circular(16),
+      );
+      await tester.pumpWidget(
+        app(
+          const ContainerOptions(width: 100, height: 100, borderRadius: radius),
+          textDirection: TextDirection.rtl,
+        ),
+      );
+
+      expect(
+        _painterOf(tester).borderRadius,
+        const BorderRadius.only(topRight: Radius.circular(16)),
+      );
+      expect(decorationOf(tester).borderRadius, radius);
+    });
+
+    testWidgets('decoration fields are passed to the container', (
+      WidgetTester tester,
+    ) async {
+      const LinearGradient gradient = LinearGradient(
+        colors: <Color>[_halfRed, _halfBlue],
+      );
+      const List<BoxShadow> shadows = <BoxShadow>[BoxShadow(blurRadius: 4)];
+      const BoxDecoration foreground = BoxDecoration(color: _halfRed);
+      await tester.pumpWidget(
+        app(
+          const ContainerOptions(
+            width: 100,
+            height: 100,
+            gradient: gradient,
+            boxShadow: shadows,
+            backgroundBlendMode: BlendMode.multiply,
+            foregroundDecoration: foreground,
+          ),
+        ),
+      );
+
+      final BoxDecoration decoration = decorationOf(tester);
+      expect(decoration.gradient, gradient);
+      expect(decoration.boxShadow, shadows);
+      expect(decoration.backgroundBlendMode, BlendMode.multiply);
+      expect(
+        tester
+            .widget<Container>(
+              find.descendant(
+                of: find.byType(GlowContainer),
+                matching: find.byType(Container),
+              ),
+            )
+            .foregroundDecoration,
+        foreground,
+      );
+    });
+
+    testWidgets('the transform moves the glow with the box, not the margin', (
+      WidgetTester tester,
+    ) async {
+      await tester.pumpWidget(
+        app(
+          ContainerOptions(
+            width: 100,
+            height: 100,
+            margin: const EdgeInsets.all(16),
+            transform: Matrix4.translationValues(10, 20, 0),
+          ),
+        ),
+      );
+
+      expect(
+        tester.getTopLeft(paint.first) -
+            tester.getTopLeft(find.byType(GlowContainer)),
+        const Offset(26, 36),
+      );
+    });
+
+    testWidgets('transformAlignment sets the origin of the transform', (
+      WidgetTester tester,
+    ) async {
+      await tester.pumpWidget(
+        app(
+          ContainerOptions(
+            width: 100,
+            height: 100,
+            transform: Matrix4.diagonal3Values(0.5, 0.5, 1),
+            transformAlignment: Alignment.center,
+          ),
+        ),
+      );
+
+      // Scaled by half around the center: the corner moves in by a quarter.
+      expect(tester.getTopLeft(paint.first), const Offset(25, 25));
+    });
+  });
+
   group('painter', () {
     const List<Color> colors = <Color>[_halfRed, _halfBlue];
     const Size size = Size(100, 100);
@@ -365,6 +495,22 @@ void main() {
           glowLocation: GlowLocation.innerOnly,
         ).paint(canvas, size),
         paintsNothing,
+      );
+    });
+
+    test('each corner keeps its own radius', () {
+      const BorderRadius radius = BorderRadius.only(
+        topLeft: Radius.circular(16),
+        bottomRight: Radius.circular(4),
+      );
+      expect(
+        (Canvas canvas) => AnimatedBorderPainter(
+          colors: colors,
+          borderRadius: radius,
+          borderSide: const BorderSide(width: 0),
+          glowLocation: GlowLocation.borderOnly,
+        ).paint(canvas, size),
+        paints..rrect(rrect: radius.toRRect(Offset.zero & size)),
       );
     });
 

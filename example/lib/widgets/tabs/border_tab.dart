@@ -5,6 +5,8 @@ class BorderTab extends StatelessWidget {
   final Function(double) onBorderWidthChanged;
   final double borderRadius;
   final Function(double) onBorderRadiusChanged;
+  final bool perCorner;
+  final Function(bool) onPerCornerChanged;
 
   const BorderTab({
     super.key,
@@ -12,6 +14,8 @@ class BorderTab extends StatelessWidget {
     required this.onBorderWidthChanged,
     required this.borderRadius,
     required this.onBorderRadiusChanged,
+    required this.perCorner,
+    required this.onPerCornerChanged,
   });
 
   @override
@@ -94,6 +98,20 @@ class BorderTab extends StatelessWidget {
                       textAlign: TextAlign.right,
                     ),
                   ),
+                ],
+              ),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      "Only top start and bottom end corners",
+                      style: TextStyle(
+                        fontWeight: FontWeight.w400,
+                        fontSize: 18,
+                      ),
+                    ),
+                  ),
+                  Switch(value: perCorner, onChanged: onPerCornerChanged),
                 ],
               ),
             ],

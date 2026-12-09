@@ -218,6 +218,8 @@ class _GlowContainerState extends State<GlowContainer>
 
   @override
   Widget build(BuildContext context) {
+    final ContainerOptions options = widget.containerOptions;
+
     // The first color is repeated at the end so the gradient loops seamlessly.
     final List<Color> colors = <Color>[
       ...widget.gradientColors,
@@ -230,71 +232,84 @@ class _GlowContainerState extends State<GlowContainer>
         AnimatedBorderPainter(
           rotation: _angleAnimation,
           fade: _transitionController,
-          radius: widget.containerOptions.borderRadius,
+          borderRadius: options.borderRadius.resolve(
+            Directionality.maybeOf(context),
+          ),
           glowLocation: location,
           glowRadius: widget.glowRadius,
           colors: colors,
-          borderSide: widget.containerOptions.borderSide,
+          borderSide: options.borderSide,
         );
 
-    final BorderSide borderSide = widget.containerOptions.borderSide;
+    final BorderSide borderSide = options.borderSide;
 
-    // The margin wraps the painter, so the painter only ever sees the
-    // visible box. Same as Container(margin:), which is a Padding too.
-    return Padding(
-      padding: widget.containerOptions.margin ?? EdgeInsets.zero,
-      // Keeps the per-frame glow repaint from repainting the widgets around it.
-      child: RepaintBoundary(
-        // The outer glow goes behind the box. The gradient border goes over
-        // its background, like a Container border (Container pads the child by
-        // the border width). The inner glow goes over the child.
-        child: CustomPaint(
-          painter: widget.glowLocation.outer
-              ? painterFor(GlowLocation.outerOnly)
-              : null,
-          foregroundPainter:
-              widget.glowLocation.border || widget.glowLocation.inner
-              ? painterFor(
-                  GlowLocation(
-                    border: widget.glowLocation.border,
-                    inner: widget.glowLocation.inner,
-                  ),
-                )
-              : null,
-          // Only the static border color follows the transition, so only the
-          // short show/hide fade rebuilds the container.
-          child: AnimatedBuilder(
-            animation: _transitionController,
-            builder: (BuildContext context, Widget? child) => Container(
-              padding: widget.containerOptions.padding,
-              width: widget.containerOptions.width,
-              height: widget.containerOptions.height,
-              alignment: widget.containerOptions.alignment,
-              clipBehavior: widget.containerOptions.clipBehavior,
-              constraints: widget.containerOptions.constraints,
-              decoration: BoxDecoration(
-                border: Border.all(
-                  width: borderSide.width,
-                  color: !widget.glowLocation.border
-                      ? borderSide.color
-                      : borderSide.color.withValues(
-                          alpha:
-                              borderSide.color.a * _transitionController.value,
-                        ),
-                  strokeAlign: borderSide.strokeAlign,
-                  style: borderSide.style,
+    // Keeps the per-frame glow repaint from repainting the widgets around it.
+    Widget current = RepaintBoundary(
+      // The outer glow goes behind the box. The gradient border goes over
+      // its background, like a Container border (Container pads the child by
+      // the border width). The inner glow goes over the child.
+      child: CustomPaint(
+        painter: widget.glowLocation.outer
+            ? painterFor(GlowLocation.outerOnly)
+            : null,
+        foregroundPainter:
+            widget.glowLocation.border || widget.glowLocation.inner
+            ? painterFor(
+                GlowLocation(
+                  border: widget.glowLocation.border,
+                  inner: widget.glowLocation.inner,
                 ),
-                borderRadius: BorderRadius.circular(
-                  widget.containerOptions.borderRadius,
-                ),
-                color: widget.containerOptions.backgroundColor,
+              )
+            : null,
+        // Only the static border color follows the transition, so only the
+        // short show/hide fade rebuilds the container.
+        child: AnimatedBuilder(
+          animation: _transitionController,
+          builder: (BuildContext context, Widget? child) => Container(
+            padding: options.padding,
+            width: options.width,
+            height: options.height,
+            alignment: options.alignment,
+            clipBehavior: options.clipBehavior,
+            constraints: options.constraints,
+            foregroundDecoration: options.foregroundDecoration,
+            decoration: BoxDecoration(
+              border: Border.all(
+                width: borderSide.width,
+                color: !widget.glowLocation.border
+                    ? borderSide.color
+                    : borderSide.color.withValues(
+                        alpha: borderSide.color.a * _transitionController.value,
+                      ),
+                strokeAlign: borderSide.strokeAlign,
+                style: borderSide.style,
               ),
-              child: child,
+              borderRadius: options.borderRadius,
+              color: options.backgroundColor,
+              gradient: options.gradient,
+              image: options.image,
+              boxShadow: options.boxShadow,
+              backgroundBlendMode: options.backgroundBlendMode,
             ),
-            child: widget.child,
+            child: child,
           ),
+          child: widget.child,
         ),
       ),
     );
+
+    // Transform outside the painter so the glow moves with the box, and
+    // inside the margin, like Container.
+    if (options.transform != null) {
+      current = Transform(
+        transform: options.transform!,
+        alignment: options.transformAlignment,
+        child: current,
+      );
+    }
+
+    // The margin wraps the painter, so the painter only ever sees the
+    // visible box. Same as Container(margin:), which is a Padding too.
+    return Padding(padding: options.margin ?? EdgeInsets.zero, child: current);
   }
 }

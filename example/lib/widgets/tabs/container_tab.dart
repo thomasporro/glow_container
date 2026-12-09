@@ -17,6 +17,16 @@ class ContainerTab extends StatelessWidget {
   final Function(Color?) onBackgroundColorChanged;
   final BoxConstraints? constraints;
   final Function(BoxConstraints?) onConstraintsChanged;
+  final bool gradient;
+  final Function(bool) onGradientChanged;
+  final bool shadow;
+  final Function(bool) onShadowChanged;
+  final bool foreground;
+  final Function(bool) onForegroundChanged;
+  final double rotation;
+  final Function(double) onRotationChanged;
+  final double scale;
+  final Function(double) onScaleChanged;
 
   const ContainerTab({
     super.key,
@@ -30,7 +40,63 @@ class ContainerTab extends StatelessWidget {
     required this.onBackgroundColorChanged,
     required this.constraints,
     required this.onConstraintsChanged,
+    required this.gradient,
+    required this.onGradientChanged,
+    required this.shadow,
+    required this.onShadowChanged,
+    required this.foreground,
+    required this.onForegroundChanged,
+    required this.rotation,
+    required this.onRotationChanged,
+    required this.scale,
+    required this.onScaleChanged,
   });
+
+  Widget _title(String text) => Padding(
+    padding: const EdgeInsets.only(top: 16, bottom: 8),
+    child: Text(
+      text,
+      style: TextStyle(fontWeight: FontWeight.w600, fontSize: 20),
+    ),
+  );
+
+  Widget _switch(String label, bool value, Function(bool) onChanged) => Row(
+    children: [
+      Text(label, style: TextStyle(fontWeight: FontWeight.w400, fontSize: 18)),
+      Spacer(),
+      Switch(value: value, onChanged: onChanged),
+    ],
+  );
+
+  Widget _slider(
+    String label,
+    double value,
+    double min,
+    double max,
+    Function(double) onChanged,
+  ) => Row(
+    children: [
+      Expanded(
+        flex: 3,
+        child: Text(
+          label,
+          style: TextStyle(fontWeight: FontWeight.w400, fontSize: 18),
+        ),
+      ),
+      Expanded(
+        flex: 5,
+        child: Slider(value: value, min: min, max: max, onChanged: onChanged),
+      ),
+      Expanded(
+        flex: 1,
+        child: Text(
+          value.toStringAsFixed(1),
+          style: TextStyle(fontWeight: FontWeight.w400, fontSize: 18),
+          textAlign: TextAlign.right,
+        ),
+      ),
+    ],
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -349,6 +415,13 @@ class ContainerTab extends StatelessWidget {
                   ),
                 ],
               ),
+              _title("Decoration"),
+              _switch("Gradient", gradient, onGradientChanged),
+              _switch("Shadow", shadow, onShadowChanged),
+              _switch("Foreground", foreground, onForegroundChanged),
+              _title("Transform"),
+              _slider("Rotation", rotation, -45, 45, onRotationChanged),
+              _slider("Scale", scale, 0.5, 1.5, onScaleChanged),
             ],
           ),
         ),
