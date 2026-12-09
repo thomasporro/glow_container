@@ -4,6 +4,7 @@
 <p align="center">
     <a href="https://pub.dev/packages/glow_container"><img src="https://img.shields.io/pub/v/glow_container.svg?color=blue" alt="Pub package"></a>
     <a href="https://opensource.org/license/BSD-3-Clause"><img src="https://img.shields.io/badge/License-BSD_3--Clause-orange.svg" alt="License: BSD-3-Clause"></a>
+    <a href="https://codecov.io/gh/thomasporro/glow_container"><img src="https://codecov.io/gh/thomasporro/glow_container/graph/badge.svg" alt="Coverage"></a>
 </p>
 
 
