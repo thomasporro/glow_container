@@ -210,6 +210,41 @@ void main() {
       expect(locationOf(paintOf(tester).painter), GlowLocation.outerOnly);
       expect(paintOf(tester).foregroundPainter, isNull);
     });
+
+    testWidgets('innerOnly: inner glow over the child, static border', (
+      WidgetTester tester,
+    ) async {
+      await tester.pumpWidget(_app(glowLocation: GlowLocation.innerOnly));
+
+      expect(paintOf(tester).painter, isNull);
+      expect(
+        locationOf(paintOf(tester).foregroundPainter),
+        GlowLocation.innerOnly,
+      );
+      expect(_borderColorOf(tester), const BorderSide().color);
+    });
+
+    testWidgets('all: outer glow behind, border and inner glow over', (
+      WidgetTester tester,
+    ) async {
+      await tester.pumpWidget(_app(glowLocation: GlowLocation.all));
+
+      expect(locationOf(paintOf(tester).painter), GlowLocation.outerOnly);
+      expect(
+        locationOf(paintOf(tester).foregroundPainter),
+        const GlowLocation(border: true, inner: true),
+      );
+    });
+  });
+
+  test('GlowLocation compares by value', () {
+    // Built at runtime, so not canonicalized to the const presets.
+    GlowLocation of({bool outer = false, bool border = false}) =>
+        GlowLocation(outer: outer, border: border);
+
+    expect(of(outer: true, border: true), GlowLocation.both);
+    expect(of(outer: true, border: true).hashCode, GlowLocation.both.hashCode);
+    expect(of(outer: true), isNot(GlowLocation.both));
   });
 
   group('margin', () {
@@ -285,6 +320,32 @@ void main() {
         (Canvas canvas) =>
             painter(borderSide: const BorderSide(width: 2)).paint(canvas, size),
         paints..drrect(color: const Color(0xFF000000)),
+      );
+    });
+
+    // The inner glow is clipped to the box and drawn under the border.
+    test('inner glow: clipped blurred stroke, then the border', () {
+      expect(
+        (Canvas canvas) => painter(
+          borderSide: const BorderSide(width: 2),
+          glowLocation: const GlowLocation(border: true, inner: true),
+        ).paint(canvas, size),
+        paints
+          ..clipRRect()
+          ..rrect(style: PaintingStyle.stroke, strokeWidth: 4)
+          ..drrect(),
+      );
+    });
+
+    test('inner glow with glowRadius 0 draws nothing', () {
+      expect(
+        (Canvas canvas) => AnimatedBorderPainter(
+          angle: 0,
+          gradientColors: colors,
+          glowRadius: 0,
+          glowLocation: GlowLocation.innerOnly,
+        ).paint(canvas, size),
+        paintsNothing,
       );
     });
 

@@ -4,9 +4,14 @@
 
 ### Breaking changes
 
+- `GlowLocation` is now a class instead of an enum, so any combination of outer glow, gradient border and inner glow can be used, e.g. `GlowLocation(outer: true, inner: true)`. `GlowLocation.both`, `.outerOnly` and `.borderOnly` still exist as constants. Code that uses `switch` on it, `GlowLocation.values`, `.name`, or the `shouldPaintBorder`/`shouldPaintGlow` getters must change: use the `outer`, `border` and `inner` fields.
 - Require Dart 3.13 and Flutter 3.47 or newer.
 - `AnimatedBorderPainter` is no longer exported. It was an implementation detail of `GlowContainer`; use `GlowContainer` instead. Code that only uses `GlowContainer` is not affected.
 - Translucent colors are now drawn translucent. The alpha of `gradientColors` and of `ContainerOptions.borderSide.color` used to be replaced during the border transition, so they were always drawn fully opaque.
+
+### New features
+
+- Inner glow: `GlowLocation.innerOnly`, or `inner: true` in any combination, draws the glow inside the container, over its child. `GlowLocation.all` draws all three parts.
 
 ### Fixes
 
@@ -20,7 +25,7 @@
 ### Other changes
 
 - The package now imports only `package:flutter/widgets.dart` and depends on neither `material_ui` nor `cupertino_ui`.
-- The example app uses `package:material_ui` and has a new opacity slider in the General tab.
+- The example app uses `package:material_ui`, has a new opacity slider in the General tab, and lets you toggle outer, border and inner glow separately.
 - Added widget tests.
 - README: requirements, glow location, margin and translucent color behavior, and a migration guide from 1.x.
 

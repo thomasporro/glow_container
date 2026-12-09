@@ -103,12 +103,11 @@ class _MyHomePageState extends State<MyHomePage> {
                           width: _width,
                           height: _height,
                           borderSide: BorderSide(
-                            // In outerOnly the border is not part of the
-                            // glow, so the opacity slider leaves it alone.
+                            // Without the gradient border, the border is not
+                            // part of the glow, so the opacity slider leaves
+                            // it alone.
                             color: Color(0xFF000000).withValues(
-                              alpha: _glowLocation == GlowLocation.outerOnly
-                                  ? 1
-                                  : _opacity,
+                              alpha: _glowLocation.border ? _opacity : 1,
                             ),
                             width: _borderWidth,
                           ),

@@ -20,7 +20,7 @@ A Flutter package that offers a highly customizable container widget with a capt
 - Support for rectangular container shapes
 - Animated glow effect with controllable duration
 - Easy integration with existing Flutter widgets
-- Support for gradient glow effects
+- Support for gradient glow effects, outside the container, on its border, inside it, or any combination
 - Customizable border properties (width, color, radius)
 - Depends only on `package:flutter/widgets.dart`, so it works with Material, Cupertino or neither
 
@@ -85,13 +85,22 @@ The example uses `package:material_ui` for `Scaffold`, `Colors` and `Text`. `Glo
 
 ### Glow location
 
-`glowLocation` chooses what is drawn with the gradient:
+`glowLocation` chooses which parts are drawn with the gradient. Combine them freely:
 
-- `GlowLocation.both` (default): the glow outside the box and the gradient border.
-- `GlowLocation.outerOnly`: only the glow outside the box; the border uses `ContainerOptions.borderSide`.
-- `GlowLocation.borderOnly`: only the gradient border, no glow.
+- `outer`: a glow outside the box, painted behind the container.
+- `border`: a gradient border, painted over `ContainerOptions.backgroundColor`. When off, the border uses `ContainerOptions.borderSide`.
+- `inner`: a glow inside the box, painted over the child.
 
-The glow is painted behind the container; the gradient border is painted on top of `ContainerOptions.backgroundColor`. A `borderSide` with `BorderStyle.none` (such as `BorderSide.none`) draws no border.
+```dart
+GlowContainer(
+  glowLocation: const GlowLocation(outer: true, inner: true),
+  // ...
+)
+```
+
+Presets: `GlowLocation.both` (default, outer + border), `outerOnly`, `borderOnly`, `innerOnly` and `all`.
+
+A `borderSide` with `BorderStyle.none` (such as `BorderSide.none`) draws no border.
 
 ### Margin
 
@@ -105,6 +114,7 @@ The alpha of `gradientColors` and of `ContainerOptions.borderSide.color` is kept
 
 - Upgrade to Dart 3.13 and Flutter 3.47.
 - `AnimatedBorderPainter` is no longer exported. Use `GlowContainer`.
+- `GlowLocation` is a class, not an enum. `both`, `outerOnly` and `borderOnly` still work. Replace `switch` statements and `shouldPaintBorder`/`shouldPaintGlow` with the `outer`, `border` and `inner` fields.
 - Colors with an alpha below 1 were drawn opaque in 1.x and are now drawn translucent. Use opaque colors to keep the old look.
 
 See the [CHANGELOG](./CHANGELOG.md) for the full list of changes.
