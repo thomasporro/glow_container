@@ -1,0 +1,13 @@
+# Pub skips .gitignore in a folder that has a .pubignore, so the .gitignore
+# rules that matter here are repeated.
+*.iml
+*.log
+**/pubspec.lock
+**/doc/api/
+build/
+
+# Not needed to use the package or to read the example on pub.dev. The README
+# loads the GIF from GitHub.
+example/screenshots/
+example/android/
+example/ios/
