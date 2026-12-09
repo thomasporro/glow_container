@@ -31,9 +31,10 @@
 - A rebuild with the same `gradientColors` no longer repaints the glow, and a fully hidden glow (`showAnimatedBorder: false`) skips its paint work.
 - The package now imports only `package:flutter/widgets.dart` and `package:flutter/foundation.dart`, and depends on neither `material_ui` nor `cupertino_ui`.
 - The example app uses `package:material_ui`, has a new opacity slider in the General tab, and lets you toggle outer, border and inner glow separately.
-- The example app has controls for the new container options: per-corner radius in the Border tab, and gradient, shadow, foreground decoration, rotation and scale in the Container tab.
-- Added widget tests.
-- README: requirements, glow location, margin and translucent color behavior, and a migration guide from 1.x.
+- The example app has a control for every option: glow palettes, border color, per-corner radius, and every container parameter (size, constraints, padding, margin, alignment, clip, background, gradient, image, blend mode, shadow, foreground decoration, rotation and scale). The app bar previews the widget right to left and on a dark background, and the app draws edge to edge.
+- Added widget tests, for the package and for the example app.
+- README: features, a parameter table, requirements, glow location, margin and translucent color behavior, the example app, and a migration guide from 1.x. New demo GIF.
+- The published package leaves out the demo GIF and the example's platform folders, so it is 26 KB instead of 9 MB.
 
 ## 1.1.0
 

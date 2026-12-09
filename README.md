@@ -15,13 +15,11 @@ A Flutter package that offers a highly customizable container widget with a capt
 
 ## Features
 
-- Customizable glow colors
-- Adjustable glow radius and spread
-- Support for rectangular container shapes
-- Animated glow effect with controllable duration
-- Easy integration with existing Flutter widgets
-- Support for gradient glow effects, outside the container, on its border, inside it, or any combination
-- Customizable border properties (width, color, radius)
+- Rotating gradient glow with any number of colors, including translucent ones
+- Glow outside the container, on its border, inside it, or any combination
+- Adjustable glow radius, rotation speed and fade transition, and a switch to pause the rotation
+- Rounded corners, also per corner, that the glow follows
+- Every `Container` parameter: size, padding, margin, alignment, constraints, decoration, transform and more
 - Depends only on `package:flutter/widgets.dart`, so it works with Material, Cupertino or neither
 
 ## Requirements
@@ -36,7 +34,7 @@ dependencies:
 
 ## Usage
 
-In this package you can create a glow container, here is an example of a page with the widget:
+Wrap your content in a `GlowContainer`. Here is a page with one:
 
 ```dart
 import 'package:material_ui/material_ui.dart';
@@ -79,9 +77,23 @@ class ExampleWidget extends StatelessWidget {
 }
 ```
 
-The following code is contained in the [ExampleWidget](./example/lib/example_widget.dart) file.
+This code is in [example_widget.dart](./example/lib/example_widget.dart).
 
 The example uses `package:material_ui` for `Scaffold`, `Colors` and `Text`. `GlowContainer` itself needs only `package:flutter/widgets.dart`.
+
+### Parameters
+
+| Parameter | Default | Description |
+| --- | --- | --- |
+| `gradientColors` | required | Colors of the glow. They loop around the box; with one color the glow does not rotate. |
+| `child` | required | The content, laid out like a `Container` child. Can be `null`. |
+| `glowRadius` | `4.0` | How far the glow spreads. `0` draws no glow. |
+| `glowLocation` | `GlowLocation.both` | Which parts glow: outside, border, inside. See [Glow location](#glow-location). |
+| `showAnimatedBorder` | `true` | Show the glow. When set to `false`, it fades out to the plain `borderSide`. |
+| `enableRotationAnimation` | `true` | Rotate the gradient. When `false`, the glow stays but stops moving. |
+| `rotationDuration` | 2 seconds | Time for one full turn of the gradient. |
+| `transitionDuration` | 300 ms | Length of the fade when `showAnimatedBorder` changes. |
+| `containerOptions` | `ContainerOptions()` | Size, decoration and layout of the box. See [Container parameters](#container-parameters). |
 
 ### Glow location
 
@@ -139,11 +151,26 @@ GlowContainer(
 
 Paint order, from back to front: outer glow, `boxShadow`, background (`backgroundColor`, `gradient`, `image`), child, `foregroundDecoration`, inner glow, gradient border.
 
-The example app has controls for per-corner radius (Border tab), gradient, shadow, foreground, rotation and scale (Container tab).
-
 ### Translucent colors
 
 The alpha of `gradientColors` and of `ContainerOptions.borderSide.color` is kept, so translucent colors are drawn translucent, also during the border transition.
+
+## Example app
+
+The [example app](./example) is a playground for every option, the one in the GIF above:
+
+- **General**: glow location, palette, number of colors, glow radius and opacity.
+- **Border**: width, radius, color and per-corner radius.
+- **Container**: size, constraints, padding, margin, alignment, clip, background color, gradient, image, blend mode, shadow, foreground decoration, rotation and scale.
+- **Animation**: rotation and transition speed, and pausing the rotation.
+- The app bar previews the widget right to left and on a dark background.
+
+```sh
+cd example
+flutter run
+```
+
+The package on pub.dev leaves out the example's platform folders. To run the example from a downloaded copy, run `flutter create .` in `example` first.
 
 ## Migrating from 1.x
 
