@@ -6,20 +6,24 @@ import 'package:glow_container/src/properties/glow_location.dart';
 class AnimatedBorderPainter extends CustomPainter {
   /// The constructor for the [AnimatedBorderPainter] class.
   ///
-  /// Inside it uses the provided [angle], [radius], [borderSide], [glowRadius],
-  /// and [gradientColors] to draw a rotating gradient border around a
+  /// Inside it uses the provided [rotation], [fade], [radius], [borderSide],
+  /// [glowRadius], and [colors] to draw a rotating gradient border around a
   /// rectangular container. In the specific it uses [SweepGradient] to create a
   /// gradient along the border of the container, and uses [MaskFilter.blur] to
   /// apply a blur effect to the gradient to create a glowing effect.
+  ///
+  /// The painter listens to [rotation] and [fade] and repaints on its own, so
+  /// the widget using it does not have to rebuild on every frame.
   AnimatedBorderPainter({
-    required this.angle,
-    required this.gradientColors,
+    required this.colors,
+    this.rotation = kAlwaysDismissedAnimation,
+    this.fade = kAlwaysDismissedAnimation,
     this.radius = 0,
     this.glowRadius = 2.0,
     this.borderSide,
     this.glowLocation = GlowLocation.both,
   }) : assert(
-         gradientColors.length > 1,
+         colors.length > 1,
          'AnimatedBorderPainter requires at least two colors to create a gradient',
        ),
        assert(
@@ -30,18 +34,25 @@ class AnimatedBorderPainter extends CustomPainter {
          radius >= 0,
          'AnimatedBorderPainter radius must be greater than or equal to 0',
        ),
-       _hiddenBorderSide = borderSide ?? const BorderSide();
+       _hiddenBorderSide = borderSide ?? const BorderSide(),
+       super(repaint: Listenable.merge(<Listenable>[rotation, fade]));
 
   /// The radius of the border.
   ///
   /// Defaults to 0.
   final double radius;
 
-  /// The angle of the gradient.
+  /// The angle of the gradient, in radians.
   ///
   /// Is it uses to determine the position of the colors along the border and
   /// the glowing effect.
-  final double angle;
+  final Animation<double> rotation;
+
+  /// How far the gradient has faded out: 0 fully visible, 1 hidden.
+  final Animation<double> fade;
+
+  /// The current angle of the gradient, read from [rotation].
+  double get angle => rotation.value;
 
   /// The radius of the glowing effect.
   ///
@@ -53,8 +64,14 @@ class AnimatedBorderPainter extends CustomPainter {
   /// The length of the list should be at least 2.
   ///
   /// The gradient is created using [SweepGradient] and is rotated by the
-  /// provided [angle] to create a rotating gradient.
-  final List<Color> gradientColors;
+  /// provided [rotation] to create a rotating gradient.
+  final List<Color> colors;
+
+  /// The [colors] as painted right now: their alpha is scaled by [fade], so
+  /// translucent colors stay translucent.
+  List<Color> get gradientColors => <Color>[
+    for (final Color c in colors) c.withValues(alpha: c.a * (1 - fade.value)),
+  ];
 
   /// The border side used to correct render the border.
   final BorderSide? borderSide;
@@ -129,9 +146,10 @@ class AnimatedBorderPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant AnimatedBorderPainter oldDelegate) =>
       oldDelegate.radius != radius ||
-      oldDelegate.angle != angle ||
+      oldDelegate.rotation != rotation ||
+      oldDelegate.fade != fade ||
       oldDelegate.glowRadius != glowRadius ||
-      oldDelegate.gradientColors != gradientColors ||
+      oldDelegate.colors != colors ||
       oldDelegate.borderSide != borderSide ||
       oldDelegate.glowLocation != glowLocation;
 }

@@ -24,6 +24,7 @@
 
 ### Other changes
 
+- Faster animation: the rotating glow now only repaints, inside its own `RepaintBoundary`, instead of rebuilding the whole widget on every frame.
 - The package now imports only `package:flutter/widgets.dart` and depends on neither `material_ui` nor `cupertino_ui`.
 - The example app uses `package:material_ui`, has a new opacity slider in the General tab, and lets you toggle outer, border and inner glow separately.
 - Added widget tests.

@@ -159,6 +159,21 @@ void main() {
       expect(angleOf(tester), angle);
     });
 
+    // The painter listens to the rotation itself: a rebuild would create a new
+    // painter, so the same instance means the widget was not rebuilt.
+    testWidgets('rotating repaints without rebuilding', (
+      WidgetTester tester,
+    ) async {
+      await tester.pumpWidget(_app());
+      final AnimatedBorderPainter painter = _painterOf(tester);
+      final double angle = painter.angle;
+
+      await tester.pump(const Duration(milliseconds: 100));
+
+      expect(_painterOf(tester), same(painter));
+      expect(painter.angle, isNot(angle));
+    });
+
     testWidgets('a single color never starts the rotation', (
       WidgetTester tester,
     ) async {
@@ -291,8 +306,7 @@ void main() {
       BorderSide? borderSide,
       GlowLocation glowLocation = GlowLocation.borderOnly,
     }) => AnimatedBorderPainter(
-      angle: 0,
-      gradientColors: colors,
+      colors: colors,
       borderSide: borderSide,
       glowLocation: glowLocation,
     );
@@ -346,8 +360,7 @@ void main() {
     test('inner glow with glowRadius 0 draws nothing', () {
       expect(
         (Canvas canvas) => AnimatedBorderPainter(
-          angle: 0,
-          gradientColors: colors,
+          colors: colors,
           glowRadius: 0,
           glowLocation: GlowLocation.innerOnly,
         ).paint(canvas, size),
