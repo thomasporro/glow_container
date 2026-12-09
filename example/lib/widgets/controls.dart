@@ -11,9 +11,8 @@ class TabBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListView(
-      padding: const EdgeInsets.all(8.0).add(
-        EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom),
-      ),
+      padding: const EdgeInsets.all(8.0)
+          .add(EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom)),
       children: [
         Container(
           padding: const EdgeInsets.all(8.0),
