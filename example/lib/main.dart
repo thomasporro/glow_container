@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:example/widgets/tabs/animation_tab.dart';
 import 'package:example/widgets/tabs/border_tab.dart';
 import 'package:example/widgets/tabs/container_tab.dart';
@@ -39,6 +41,7 @@ class _MyHomePageState extends State<MyHomePage> {
   bool _animated = true;
   double _borderWidth = 1;
   double _borderRadius = 8;
+  bool _perCorner = false;
   double _glowRadius = 4;
   Duration _rotationDuration = const Duration(milliseconds: 2000);
   Duration _transitionDuration = const Duration(milliseconds: 300);
@@ -52,6 +55,11 @@ class _MyHomePageState extends State<MyHomePage> {
   AlignmentGeometry? _alignment = Alignment.center;
   Color? _backgroundColor;
   BoxConstraints? _constraints;
+  bool _gradient = false;
+  bool _shadow = false;
+  bool _foreground = false;
+  double _rotation = 0;
+  double _scale = 1;
 
   static const _glowColors = [
     Colors.red,
@@ -68,6 +76,15 @@ class _MyHomePageState extends State<MyHomePage> {
 
   @override
   Widget build(BuildContext context) {
+    // Directional: the corners swap in right-to-left layouts, and the glow
+    // follows them.
+    final BorderRadiusGeometry borderRadius = _perCorner
+        ? BorderRadiusDirectional.only(
+            topStart: Radius.circular(_borderRadius),
+            bottomEnd: Radius.circular(_borderRadius),
+          )
+        : BorderRadius.circular(_borderRadius);
+
     return Scaffold(
       appBar: AppBar(
         backgroundColor: Theme.of(context).colorScheme.inversePrimary,
@@ -96,12 +113,39 @@ class _MyHomePageState extends State<MyHomePage> {
                         glowLocation: _glowLocation,
                         enableRotationAnimation: _animated,
                         containerOptions: ContainerOptions(
-                          borderRadius: _borderRadius,
+                          borderRadius: borderRadius,
                           alignment: _alignment,
                           backgroundColor: _backgroundColor,
                           constraints: _constraints,
                           width: _width,
                           height: _height,
+                          gradient: _gradient
+                              ? const LinearGradient(
+                                  colors: [Colors.teal, Colors.indigo],
+                                )
+                              : null,
+                          boxShadow: _shadow
+                              ? const [
+                                  BoxShadow(
+                                    color: Colors.black54,
+                                    blurRadius: 8,
+                                    offset: Offset(0, 4),
+                                  ),
+                                ]
+                              : null,
+                          foregroundDecoration: _foreground
+                              ? BoxDecoration(
+                                  color: Colors.white.withValues(alpha: 0.4),
+                                  // Not rounded by ContainerOptions, like in
+                                  // a Container.
+                                  borderRadius: borderRadius,
+                                )
+                              : null,
+                          // The glow is transformed with the box.
+                          transform: Matrix4.rotationZ(
+                            _rotation * math.pi / 180,
+                          )..scaleByDouble(_scale, _scale, 1, 1),
+                          transformAlignment: Alignment.center,
                           borderSide: BorderSide(
                             // Without the gradient border, the border is not
                             // part of the glow, so the opacity slider leaves
@@ -191,6 +235,12 @@ class _MyHomePageState extends State<MyHomePage> {
                                 _borderRadius = value;
                               });
                             },
+                            perCorner: _perCorner,
+                            onPerCornerChanged: (value) {
+                              setState(() {
+                                _perCorner = value;
+                              });
+                            },
                           ),
                           ContainerTab(
                             width: _width,
@@ -221,6 +271,36 @@ class _MyHomePageState extends State<MyHomePage> {
                             onConstraintsChanged: (value) {
                               setState(() {
                                 _constraints = value;
+                              });
+                            },
+                            gradient: _gradient,
+                            onGradientChanged: (value) {
+                              setState(() {
+                                _gradient = value;
+                              });
+                            },
+                            shadow: _shadow,
+                            onShadowChanged: (value) {
+                              setState(() {
+                                _shadow = value;
+                              });
+                            },
+                            foreground: _foreground,
+                            onForegroundChanged: (value) {
+                              setState(() {
+                                _foreground = value;
+                              });
+                            },
+                            rotation: _rotation,
+                            onRotationChanged: (value) {
+                              setState(() {
+                                _rotation = value;
+                              });
+                            },
+                            scale: _scale,
+                            onScaleChanged: (value) {
+                              setState(() {
+                                _scale = value;
                               });
                             },
                           ),

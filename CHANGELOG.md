@@ -8,10 +8,12 @@
 - Require Dart 3.13 and Flutter 3.47 or newer.
 - `AnimatedBorderPainter` is no longer exported. It was an implementation detail of `GlowContainer`; use `GlowContainer` instead. Code that only uses `GlowContainer` is not affected.
 - Translucent colors are now drawn translucent. The alpha of `gradientColors` and of `ContainerOptions.borderSide.color` used to be replaced during the border transition, so they were always drawn fully opaque.
+- `ContainerOptions.borderRadius` is now a `BorderRadiusGeometry` instead of a `double`, so each corner can have its own radius and the glow follows it. Replace `borderRadius: 15` with `borderRadius: BorderRadius.circular(15)`.
 
 ### New features
 
 - Inner glow: `GlowLocation.innerOnly`, or `inner: true` in any combination, draws the glow inside the container, over its child. `GlowLocation.all` draws all three parts.
+- `ContainerOptions` supports the rest of the `Container` parameters: `foregroundDecoration`, `transform` and `transformAlignment`, plus the `BoxDecoration` fields `gradient`, `image`, `boxShadow` and `backgroundBlendMode`. The transform is applied to the glow too, so it moves with the box.
 
 ### Fixes
 
@@ -27,6 +29,7 @@
 - Faster animation: the rotating glow now only repaints, inside its own `RepaintBoundary`, instead of rebuilding the whole widget on every frame.
 - The package now imports only `package:flutter/widgets.dart` and depends on neither `material_ui` nor `cupertino_ui`.
 - The example app uses `package:material_ui`, has a new opacity slider in the General tab, and lets you toggle outer, border and inner glow separately.
+- The example app has controls for the new container options: per-corner radius in the Border tab, and gradient, shadow, foreground decoration, rotation and scale in the Container tab.
 - Added widget tests.
 - README: requirements, glow location, margin and translucent color behavior, and a migration guide from 1.x.
 

@@ -57,7 +57,7 @@ class ExampleWidget extends StatelessWidget {
           containerOptions: ContainerOptions(
             width: 200,
             height: 200,
-            borderRadius: 15,
+            borderRadius: BorderRadius.circular(15),
             backgroundColor: Colors.black,
             borderSide: BorderSide(
               width: 1.0,
@@ -106,6 +106,41 @@ A `borderSide` with `BorderStyle.none` (such as `BorderSide.none`) draws no bord
 
 `ContainerOptions.margin` is applied outside the glow's box, like `Container.margin`: the glow and the border follow the visible box, not the margin. Directional margins (`EdgeInsetsDirectional`, or a mix with `EdgeInsets`) follow the ambient `Directionality`.
 
+### Container parameters
+
+`ContainerOptions` takes the same parameters as `Container`: `width`, `height`, `padding`, `margin`, `alignment`, `constraints`, `clipBehavior`, `foregroundDecoration`, `transform` and `transformAlignment`. `backgroundColor` is `Container.color`.
+
+Instead of a `decoration`, set its parts: `borderRadius` (any `BorderRadiusGeometry`, per corner), `borderSide`, `gradient`, `image`, `boxShadow` and `backgroundBlendMode`. The glow follows `borderRadius` and `borderSide`. `transform` is applied to the glow too, but not to the margin.
+
+```dart
+GlowContainer(
+  gradientColors: [Colors.blue, Colors.purple, Colors.pink],
+  glowLocation: GlowLocation.all,
+  containerOptions: ContainerOptions(
+    width: 200,
+    height: 200,
+    // Or per corner, e.g. BorderRadiusDirectional.only(topStart: ...).
+    borderRadius: BorderRadius.circular(12),
+    borderSide: BorderSide(width: 4),
+    gradient: LinearGradient(colors: [Colors.teal, Colors.indigo]),
+    boxShadow: [BoxShadow(color: Colors.black54, blurRadius: 8)],
+    // Not rounded by borderRadius, like in a Container: give it its own.
+    foregroundDecoration: BoxDecoration(
+      color: Colors.white24,
+      borderRadius: BorderRadius.circular(12),
+    ),
+    // The glow rotates with the box.
+    transform: Matrix4.rotationZ(0.2),
+    transformAlignment: Alignment.center,
+  ),
+  child: Text('Glowing Container'),
+)
+```
+
+Paint order, from back to front: outer glow, `boxShadow`, background (`backgroundColor`, `gradient`, `image`), child, `foregroundDecoration`, inner glow, gradient border.
+
+The example app has controls for per-corner radius (Border tab), gradient, shadow, foreground, rotation and scale (Container tab).
+
 ### Translucent colors
 
 The alpha of `gradientColors` and of `ContainerOptions.borderSide.color` is kept, so translucent colors are drawn translucent, also during the border transition.
@@ -114,6 +149,7 @@ The alpha of `gradientColors` and of `ContainerOptions.borderSide.color` is kept
 
 - Upgrade to Dart 3.13 and Flutter 3.47.
 - `AnimatedBorderPainter` is no longer exported. Use `GlowContainer`.
+- `ContainerOptions.borderRadius` takes a `BorderRadiusGeometry`: replace `borderRadius: 15` with `borderRadius: BorderRadius.circular(15)`.
 - `GlowLocation` is a class, not an enum. `both`, `outerOnly` and `borderOnly` still work. Replace `switch` statements and `shouldPaintBorder`/`shouldPaintGlow` with the `outer`, `border` and `inner` fields.
 - Colors with an alpha below 1 were drawn opaque in 1.x and are now drawn translucent. Use opaque colors to keep the old look.
 
