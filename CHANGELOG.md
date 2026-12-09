@@ -22,6 +22,7 @@
 - The package now imports only `package:flutter/widgets.dart` and depends on neither `material_ui` nor `cupertino_ui`.
 - The example app uses `package:material_ui` and has a new opacity slider in the General tab.
 - Added widget tests.
+- README: requirements, glow location, margin and translucent color behavior, and a migration guide from 1.x.
 
 ## 1.1.0
 
