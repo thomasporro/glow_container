@@ -323,16 +323,22 @@ void main() {
       );
     });
 
-    // The inner glow is clipped to the box and drawn under the border.
-    test('inner glow: clipped blurred stroke, then the border', () {
+    // The inner glow is a ring outside the box, blurred and clipped to it, so
+    // only the blur reaches inside (like BlurStyle.outer, mirrored). Nothing
+    // solid is drawn inside the box. Then the border goes on top.
+    test('inner glow: blurred ring outside the box, then the border', () {
+      final RRect inside = RRect.fromRectAndRadius(
+        (Offset.zero & size).deflate(2),
+        Radius.zero,
+      );
       expect(
         (Canvas canvas) => painter(
           borderSide: const BorderSide(width: 2),
           glowLocation: const GlowLocation(border: true, inner: true),
         ).paint(canvas, size),
         paints
-          ..clipRRect()
-          ..rrect(style: PaintingStyle.stroke, strokeWidth: 4)
+          ..clipRRect(rrect: inside)
+          ..drrect(outer: inside.inflate(6), inner: inside)
           ..drrect(),
       );
     });
