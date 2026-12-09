@@ -254,15 +254,21 @@ class _GlowContainerState extends State<GlowContainer>
       // visible box. Same as Container(margin:), which is a Padding too.
       return Padding(
         padding: widget.containerOptions.margin ?? EdgeInsets.zero,
-        // The glow goes behind the box, the gradient border over its
-        // background, like a Container border. The child never overlaps the
-        // border: Container pads it by the border width.
+        // The outer glow goes behind the box. The gradient border goes over
+        // its background, like a Container border (Container pads the child by
+        // the border width). The inner glow goes over the child.
         child: CustomPaint(
-          painter: widget.glowLocation.shouldPaintGlow
+          painter: widget.glowLocation.outer
               ? painterFor(GlowLocation.outerOnly)
               : null,
-          foregroundPainter: widget.glowLocation.shouldPaintBorder
-              ? painterFor(GlowLocation.borderOnly)
+          foregroundPainter:
+              widget.glowLocation.border || widget.glowLocation.inner
+              ? painterFor(
+                  GlowLocation(
+                    border: widget.glowLocation.border,
+                    inner: widget.glowLocation.inner,
+                  ),
+                )
               : null,
           child: Container(
             padding: widget.containerOptions.padding,
@@ -274,7 +280,7 @@ class _GlowContainerState extends State<GlowContainer>
             decoration: BoxDecoration(
               border: Border.all(
                 width: widget.containerOptions.borderSide.width,
-                color: widget.glowLocation == GlowLocation.outerOnly
+                color: !widget.glowLocation.border
                     ? widget.containerOptions.borderSide.color
                     : widget.containerOptions.borderSide.color.withValues(
                         alpha:

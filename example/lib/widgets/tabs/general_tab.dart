@@ -51,22 +51,32 @@ class GeneralTab extends StatelessWidget {
                   SizedBox(height: 8),
                   LayoutBuilder(
                     builder: (context, constraints) {
+                      final selected = [
+                        glowLocation.outer,
+                        glowLocation.border,
+                        glowLocation.inner,
+                      ];
                       return ToggleButtons(
+                        // Each part toggles on its own, so every combination
+                        // can be tried.
                         onPressed: (int index) {
-                          onGlowLocationChanged(GlowLocation.values[index]);
+                          selected[index] = !selected[index];
+                          onGlowLocationChanged(
+                            GlowLocation(
+                              outer: selected[0],
+                              border: selected[1],
+                              inner: selected[2],
+                            ),
+                          );
                         },
-                        isSelected: GlowLocation.values
-                            .map((e) => e == glowLocation)
-                            .toList(),
+                        isSelected: selected,
                         constraints: BoxConstraints.expand(
                           // The first frame can have a zero width; never go
                           // negative.
-                          width:
-                              ((constraints.maxWidth -
-                                          (GlowLocation.values.length - 1) *
-                                              4) /
-                                      GlowLocation.values.length)
-                                  .clamp(0.0, double.infinity),
+                          width: ((constraints.maxWidth - 2 * 4) / 3).clamp(
+                            0.0,
+                            double.infinity,
+                          ),
                           height: 40,
                         ),
                         borderRadius: BorderRadius.circular(8),
@@ -75,13 +85,11 @@ class GeneralTab extends StatelessWidget {
                             .primary,
                         selectedColor: Theme.of(context).colorScheme.onPrimary,
                         fillColor: Theme.of(context).colorScheme.primary,
-                        children: GlowLocation.values.map((location) {
-                          return Text(
-                            location.toString().split('.').last,
-                            style: TextStyle(fontSize: 14),
-                            textAlign: TextAlign.center,
-                          );
-                        }).toList(),
+                        children: const [
+                          Text('outer', style: TextStyle(fontSize: 14)),
+                          Text('border', style: TextStyle(fontSize: 14)),
+                          Text('inner', style: TextStyle(fontSize: 14)),
+                        ],
                       );
                     },
                   ),
