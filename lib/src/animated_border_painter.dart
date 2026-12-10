@@ -1,58 +1,65 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:glow_container/glow_container.dart';
+import 'package:glow_container/src/properties/glow_location.dart';
 
 /// A custom painter used to draw a rotating gradient border around a
 /// rectangular container.
 class AnimatedBorderPainter extends CustomPainter {
   /// The constructor for the [AnimatedBorderPainter] class.
   ///
-  /// Inside it uses the provided [angle], [radius], [thickness], [glowRadius],
-  /// and [gradientColors] to draw a rotating gradient border around a
+  /// Inside it uses the provided [rotation], [fade], [borderRadius],
+  /// [borderSide], [glowRadius], and [colors] to draw a rotating gradient
+  /// border around a
   /// rectangular container. In the specific it uses [SweepGradient] to create a
   /// gradient along the border of the container, and uses [MaskFilter.blur] to
   /// apply a blur effect to the gradient to create a glowing effect.
+  ///
+  /// The painter listens to [rotation] and [fade] and repaints on its own, so
+  /// the widget using it does not have to rebuild on every frame.
   AnimatedBorderPainter({
-    required this.angle,
-    required this.gradientColors,
-    this.margin,
-    this.radius = 0,
+    required this.colors,
+    this.rotation = kAlwaysDismissedAnimation,
+    this.fade = kAlwaysDismissedAnimation,
+    this.borderRadius = BorderRadius.zero,
     this.glowRadius = 2.0,
-    this.textDirection = TextDirection.ltr,
     this.borderSide,
     this.glowLocation = GlowLocation.both,
-  })  : assert(
-          gradientColors.length > 1,
-          'AnimatedBorderPainter requires at least two colors to create a gradient',
-        ),
-        assert(
-          glowRadius >= 0,
-          'AnimatedBorderPainter glowRadius must be greater than or equal to 0',
-        ),
-        assert(
-          radius >= 0,
-          'AnimatedBorderPainter radius must be greater than or equal to 0',
-        ),
-        assert(
-          margin == null ||
-              margin is EdgeInsets ||
-              margin is EdgeInsetsDirectional ||
-              margin.isNonNegative,
-          'margin must be null or of type EdgeInsets or EdgeInsetsDirectional. '
-          'If margin is not null, it must be non-negative.',
-        ),
-        _hiddenBorderSide = borderSide ?? const BorderSide();
+  }) : assert(
+         colors.length > 1,
+         'AnimatedBorderPainter requires at least two colors to create a gradient',
+       ),
+       assert(
+         glowRadius >= 0,
+         'AnimatedBorderPainter glowRadius must be greater than or equal to 0',
+       ),
+       assert(
+         <Radius>[
+           borderRadius.topLeft,
+           borderRadius.topRight,
+           borderRadius.bottomLeft,
+           borderRadius.bottomRight,
+         ].every((Radius r) => r.x >= 0 && r.y >= 0),
+         'AnimatedBorderPainter borderRadius must not be negative',
+       ),
+       _hiddenBorderSide = borderSide ?? const BorderSide(),
+       super(repaint: Listenable.merge(<Listenable>[rotation, fade]));
 
-  /// The radius of the border.
+  /// The radius of each corner of the border.
   ///
-  /// Defaults to 0.
-  final double radius;
+  /// Defaults to [BorderRadius.zero].
+  final BorderRadius borderRadius;
 
-  /// The angle of the gradient.
+  /// The angle of the gradient, in radians.
   ///
   /// Is it uses to determine the position of the colors along the border and
   /// the glowing effect.
-  final double angle;
+  final Animation<double> rotation;
+
+  /// How far the gradient has faded out: 0 fully visible, 1 hidden.
+  final Animation<double> fade;
+
+  /// The current angle of the gradient, read from [rotation].
+  double get angle => rotation.value;
 
   /// The radius of the glowing effect.
   ///
@@ -64,23 +71,14 @@ class AnimatedBorderPainter extends CustomPainter {
   /// The length of the list should be at least 2.
   ///
   /// The gradient is created using [SweepGradient] and is rotated by the
-  /// provided [angle] to create a rotating gradient.
-  final List<Color> gradientColors;
+  /// provided [rotation] to create a rotating gradient.
+  final List<Color> colors;
 
-  /// The margin of the container.
-  ///
-  /// This variable MUST be of type [EdgeInsets] or
-  /// [EdgeInsetsDirectional] in order to be used. In this way is possibile to
-  /// add correctly the margin of a container.
-  ///
-  /// This will modify where the gradient is drawn
-  final EdgeInsetsGeometry? margin;
-
-  /// The text direction used in the app.
-  ///
-  /// Is used to resolve the correct direction of the margin in the glowing
-  /// effect.
-  final TextDirection textDirection;
+  /// The [colors] as painted right now: their alpha is scaled by [fade], so
+  /// translucent colors stay translucent.
+  List<Color> get gradientColors => <Color>[
+    for (final Color c in colors) c.withValues(alpha: c.a * (1 - fade.value)),
+  ];
 
   /// The border side used to correct render the border.
   final BorderSide? borderSide;
@@ -94,58 +92,17 @@ class AnimatedBorderPainter extends CustomPainter {
   final GlowLocation glowLocation;
 
   @override
-  void paint(final Canvas canvas, final Size size) {
-    late ({
-      double left,
-      double top,
-      double right,
-      double bottom,
-    }) marginRecord;
-
-    switch (margin?.runtimeType) {
-      case == EdgeInsets:
-        final EdgeInsets localMargin = margin! as EdgeInsets;
-        marginRecord = (
-          left: localMargin.left,
-          top: localMargin.top,
-          right: localMargin.right,
-          bottom: localMargin.bottom
-        );
-      case == EdgeInsetsDirectional when textDirection == TextDirection.ltr:
-        final EdgeInsetsDirectional localMargin =
-            margin! as EdgeInsetsDirectional;
-        marginRecord = (
-          left: localMargin.start,
-          top: localMargin.top,
-          right: localMargin.end,
-          bottom: localMargin.bottom,
-        );
-      case == EdgeInsetsDirectional when textDirection == TextDirection.rtl:
-        final EdgeInsetsDirectional localMargin =
-            margin! as EdgeInsetsDirectional;
-        marginRecord = (
-          left: localMargin.end,
-          top: localMargin.top,
-          right: localMargin.start,
-          bottom: localMargin.bottom,
-        );
-      default:
-        marginRecord = (
-          left: 0,
-          top: 0,
-          right: 0,
-          bottom: 0,
-        );
+  void paint(Canvas canvas, Size size) {
+    // Fully faded out: everything would be transparent, skip the blur work.
+    if (fade.value >= 1) {
+      return;
     }
 
-    final Rect rect = Rect.fromLTWH(
-      marginRecord.left,
-      marginRecord.top,
-      size.width - marginRecord.left - marginRecord.right,
-      size.height - marginRecord.top - marginRecord.bottom,
-    );
+    // The painter is exactly the size of the visible box: the widget applies
+    // the margin outside of it.
+    final Rect rect = Offset.zero & size;
 
-    final RRect borderRect = BorderRadius.circular(radius).toRRect(rect);
+    final RRect borderRect = borderRadius.toRRect(rect);
 
     final Shader shader = SweepGradient(
       colors: gradientColors,
@@ -154,25 +111,38 @@ class AnimatedBorderPainter extends CustomPainter {
 
     final Paint gradientPaint = Paint()..shader = shader;
 
-    // Draw the border effect if it's not outer only
-    if (glowLocation.shouldPaintBorder) {
+    // The inner glow mirrors BlurStyle.outer: a ring lying just outside the
+    // box is blurred and clipped to the inside, so the glow starts at half
+    // strength on the edge and fades inward like the outer glow fades
+    // outward. 3 sigma wide is enough for the blur to reach ~0. Drawn before
+    // the border so the border stays crisp on top of it.
+    if (glowLocation.inner && glowRadius > 0.0) {
+      final RRect innerRect = borderRect.deflate(_hiddenBorderSide.strokeInset);
+      final Paint innerPaint = Paint()
+        ..shader = shader
+        ..maskFilter = MaskFilter.blur(BlurStyle.normal, glowRadius);
+      canvas
+        ..save()
+        ..clipRRect(innerRect)
+        ..drawDRRect(innerRect.inflate(glowRadius * 3), innerRect, innerPaint)
+        ..restore();
+    }
+
+    if (glowLocation.border && _hiddenBorderSide.style != BorderStyle.none) {
       if (_hiddenBorderSide.width == 0.0) {
         gradientPaint
           ..style = PaintingStyle.stroke
           ..strokeWidth = 0.0;
         canvas.drawRRect(borderRect, gradientPaint);
       } else {
-        gradientPaint
-          ..style = PaintingStyle.fill
-          ..color = gradientColors[0];
+        gradientPaint.style = PaintingStyle.fill;
         final RRect inner = borderRect.deflate(_hiddenBorderSide.strokeInset);
         final RRect outer = borderRect.inflate(_hiddenBorderSide.strokeOutset);
         canvas.drawDRRect(outer, inner, gradientPaint);
       }
     }
 
-    // Early return if border only since there is no need to draw the glow
-    if (!glowLocation.shouldPaintGlow || glowRadius == 0.0) {
+    if (!glowLocation.outer || glowRadius == 0.0) {
       return;
     }
 
@@ -180,19 +150,18 @@ class AnimatedBorderPainter extends CustomPainter {
 
     gradientPaint
       ..style = PaintingStyle.fill
-      ..strokeWidth = glowRadius
       ..maskFilter = MaskFilter.blur(BlurStyle.outer, glowRadius);
 
     canvas.drawRRect(glowRrect, gradientPaint);
   }
 
   @override
-  bool shouldRepaint(covariant final AnimatedBorderPainter oldDelegate) =>
-      oldDelegate.radius != radius ||
-      oldDelegate.angle != angle ||
+  bool shouldRepaint(covariant AnimatedBorderPainter oldDelegate) =>
+      oldDelegate.borderRadius != borderRadius ||
+      oldDelegate.rotation != rotation ||
+      oldDelegate.fade != fade ||
       oldDelegate.glowRadius != glowRadius ||
-      oldDelegate.gradientColors != gradientColors ||
-      oldDelegate.margin != margin ||
-      oldDelegate.textDirection != textDirection ||
-      oldDelegate.borderSide != borderSide;
+      !listEquals(oldDelegate.colors, colors) ||
+      oldDelegate.borderSide != borderSide ||
+      oldDelegate.glowLocation != glowLocation;
 }

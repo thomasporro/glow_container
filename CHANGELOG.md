@@ -1,5 +1,41 @@
 # Changelog
 
+## 2.0.0
+
+### Breaking changes
+
+- `GlowLocation` is now a class instead of an enum, so any combination of outer glow, gradient border and inner glow can be used, e.g. `GlowLocation(outer: true, inner: true)`. `GlowLocation.both`, `.outerOnly` and `.borderOnly` still exist as constants. Code that uses `switch` on it, `GlowLocation.values`, `.name`, or the `shouldPaintBorder`/`shouldPaintGlow` getters must change: use the `outer`, `border` and `inner` fields.
+- Require Dart 3.13 and Flutter 3.47 or newer.
+- `AnimatedBorderPainter` is no longer exported. It was an implementation detail of `GlowContainer`; use `GlowContainer` instead. Code that only uses `GlowContainer` is not affected.
+- Translucent colors are now drawn translucent. The alpha of `gradientColors` and of `ContainerOptions.borderSide.color` used to be replaced during the border transition, so they were always drawn fully opaque.
+- `ContainerOptions.borderRadius` is now a `BorderRadiusGeometry` instead of a `double`, so each corner can have its own radius and the glow follows it. Replace `borderRadius: 15` with `borderRadius: BorderRadius.circular(15)`.
+
+### New features
+
+- Inner glow: `GlowLocation.innerOnly`, or `inner: true` in any combination, draws the glow inside the container, over its child. `GlowLocation.all` draws all three parts.
+- `ContainerOptions` supports the rest of the `Container` parameters: `foregroundDecoration`, `transform` and `transformAlignment`, plus the `BoxDecoration` fields `gradient`, `image`, `boxShadow` and `backgroundBlendMode`. The transform is applied to the glow too, so it moves with the box.
+
+### Fixes
+
+- The glow was drawn in the wrong place when `ContainerOptions.margin` mixed `EdgeInsets` and `EdgeInsetsDirectional` (for example `EdgeInsets.all(16).add(EdgeInsetsDirectional.only(start: 24))`).
+- A transparent `borderSide` color with `GlowLocation.outerOnly` was drawn black.
+- The gradient border was hidden under `ContainerOptions.backgroundColor`. It is now painted over the background, like a `Container` border.
+- A border with `BorderStyle.none` (such as `BorderSide.none`) still drew a thin gradient line.
+- Changing only `glowLocation` did not repaint the glow.
+- A gradient border wider than 0 was faded twice: once by the transition and once more by the alpha of the first gradient color. It now fades together with the glow.
+
+### Other changes
+
+- Faster animation: the rotating glow now only repaints, inside its own `RepaintBoundary`, instead of rebuilding the whole widget on every frame.
+- The box and its child have their own `RepaintBoundary` too, so the rotating glow no longer repaints them (including any `boxShadow` blur) on every frame.
+- A rebuild with the same `gradientColors` no longer repaints the glow, and a fully hidden glow (`showAnimatedBorder: false`) skips its paint work.
+- The package now imports only `package:flutter/widgets.dart` and `package:flutter/foundation.dart`, and depends on neither `material_ui` nor `cupertino_ui`.
+- The example app uses `package:material_ui`, has a new opacity slider in the General tab, and lets you toggle outer, border and inner glow separately.
+- The example app has a control for every option: glow palettes, border color, per-corner radius, and every container parameter (size, constraints, padding, margin, alignment, clip, background, gradient, image, blend mode, shadow, foreground decoration, rotation and scale). The app bar previews the widget right to left and on a dark background, and the app draws edge to edge.
+- Added widget tests, for the package and for the example app.
+- README: features, a parameter table, requirements, glow location, margin and translucent color behavior, the example app, and a migration guide from 1.x. New demo GIF.
+- The published package leaves out the demo GIF and the example's platform folders, so it is 26 KB instead of 9 MB.
+
 ## 1.1.0
 
 - zontreck: Implement #1: Animation rotation can now be turned off via a toggle

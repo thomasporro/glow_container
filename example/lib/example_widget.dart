@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:glow_container/glow_container.dart';
 
 class ExampleWidget extends StatelessWidget {
@@ -16,7 +16,7 @@ class ExampleWidget extends StatelessWidget {
           containerOptions: ContainerOptions(
             width: 200,
             height: 200,
-            borderRadius: 15,
+            borderRadius: BorderRadius.circular(15),
             backgroundColor: Colors.black,
             borderSide: BorderSide(width: 1.0, color: Colors.black),
           ),

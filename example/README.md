@@ -1,16 +1,52 @@
-# example
+# Glow Container example
 
-A new Flutter project.
+A minimal glowing container, from [example_widget.dart](lib/example_widget.dart):
 
-## Getting Started
+```dart
+import 'package:material_ui/material_ui.dart';
+import 'package:glow_container/glow_container.dart';
 
-This project is a starting point for a Flutter application.
+class ExampleWidget extends StatelessWidget {
+  const ExampleWidget({super.key});
 
-A few resources to get you started if this is your first Flutter project:
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: Center(
+        child: GlowContainer(
+          glowRadius: 20,
+          gradientColors: [Colors.blue, Colors.purple, Colors.pink],
+          rotationDuration: Duration(seconds: 3),
+          glowLocation: GlowLocation.both,
+          containerOptions: ContainerOptions(
+            width: 200,
+            height: 200,
+            borderRadius: BorderRadius.circular(15),
+            backgroundColor: Colors.black,
+            borderSide: BorderSide(width: 1.0, color: Colors.black),
+          ),
+          transitionDuration: Duration(milliseconds: 300),
+          showAnimatedBorder: true,
+          enableRotationAnimation: true,
+          child: Center(
+            child: Text(
+              'Glowing Container',
+              style: TextStyle(color: Colors.white),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+```
 
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
+## Playground
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+[main.dart](lib/main.dart) is an app with a control for every option: glow location, palettes, radius, opacity, border, every container parameter, animation speeds, and right-to-left and dark previews.
+
+```sh
+flutter run
+```
+
+The package on pub.dev leaves out this app's platform folders. In a downloaded copy, run `flutter create .` here first.
