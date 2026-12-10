@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="https://github.com/thomasporro/glow_container/raw/main/example/screenshots/banner.png" width="600" alt="GlowContainer: three glowing squares showing the outer glow with border, all glow parts, and the inner glow">
+</p>
+
 # Glow Container
 
 
