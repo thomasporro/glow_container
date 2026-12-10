@@ -1,11 +1,12 @@
-import 'package:flutter/material.dart';
+import 'package:example/widgets/controls.dart';
+import 'package:material_ui/material_ui.dart';
 
 class AnimationTab extends StatelessWidget {
   final Duration rotationDuration;
-  final Function(Duration) onRotationDurationChanged;
+  final ValueChanged<Duration> onRotationDurationChanged;
   final Duration transitionDuration;
-  final Function(Duration) onTransitionDurationChanged;
-  final Function(bool) onChangeAnimated;
+  final ValueChanged<Duration> onTransitionDurationChanged;
+  final ValueChanged<bool> onChangeAnimated;
   final bool animated;
 
   const AnimationTab({
@@ -20,106 +21,31 @@ class AnimationTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListView(
-      padding: const EdgeInsets.all(8.0),
+    return TabBody(
       children: [
-        Container(
-          padding: const EdgeInsets.all(8.0),
-          decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.surfaceContainer,
-            borderRadius: BorderRadius.circular(8),
+        LabeledSlider(
+          label: "Rotation speed (ms)",
+          value: rotationDuration.inMilliseconds.toDouble(),
+          min: 500,
+          max: 5000,
+          fractionDigits: 0,
+          onChanged: (value) =>
+              onRotationDurationChanged(Duration(milliseconds: value.round())),
+        ),
+        LabeledSlider(
+          label: "Transition speed (ms)",
+          value: transitionDuration.inMilliseconds.toDouble(),
+          min: 100,
+          max: 1000,
+          fractionDigits: 0,
+          onChanged: (value) => onTransitionDurationChanged(
+            Duration(milliseconds: value.round()),
           ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Row(
-                children: [
-                  Expanded(
-                    flex: 3,
-                    child: Text(
-                      "Rotation speed (ms)",
-                      style: TextStyle(
-                        fontWeight: FontWeight.w400,
-                        fontSize: 18,
-                      ),
-                    ),
-                  ),
-                  Expanded(
-                    flex: 5,
-                    child: Slider(
-                      value: rotationDuration.inMilliseconds.toDouble(),
-                      min: 500,
-                      max: 5000,
-                      onChanged: (value) {
-                        onRotationDurationChanged(
-                          Duration(milliseconds: value.toInt()),
-                        );
-                      },
-                    ),
-                  ),
-                  Expanded(
-                    flex: 1,
-                    child: Text(
-                      rotationDuration.inMilliseconds.toString(),
-                      style: TextStyle(
-                        fontWeight: FontWeight.w400,
-                        fontSize: 18,
-                      ),
-                      textAlign: TextAlign.right,
-                    ),
-                  ),
-                ],
-              ),
-              Row(
-                children: [
-                  Expanded(
-                    flex: 3,
-                    child: Text(
-                      "Transition speed (ms)",
-                      style: TextStyle(
-                        fontWeight: FontWeight.w400,
-                        fontSize: 18,
-                      ),
-                    ),
-                  ),
-                  Expanded(
-                    flex: 5,
-                    child: Slider(
-                      value: transitionDuration.inMilliseconds.toDouble(),
-                      min: 100,
-                      max: 1000,
-                      onChanged: (value) {
-                        onTransitionDurationChanged(
-                          Duration(milliseconds: value.toInt()),
-                        );
-                      },
-                    ),
-                  ),
-                  Expanded(
-                    flex: 1,
-                    child: Text(
-                      transitionDuration.inMilliseconds.toString(),
-                      style: TextStyle(
-                        fontWeight: FontWeight.w400,
-                        fontSize: 18,
-                      ),
-                      textAlign: TextAlign.right,
-                    ),
-                  ),
-                ],
-              ),
-              Row(
-                children: [
-                  Text(
-                    "Animated",
-                    style: TextStyle(fontWeight: FontWeight.w400, fontSize: 18),
-                  ),
-                  Spacer(),
-                  Switch(value: animated, onChanged: onChangeAnimated),
-                ],
-              ),
-            ],
-          ),
+        ),
+        LabeledSwitch(
+          label: "Animated",
+          value: animated,
+          onChanged: onChangeAnimated,
         ),
       ],
     );

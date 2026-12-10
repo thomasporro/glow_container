@@ -1,9 +1,14 @@
+<p align="center">
+  <img src="https://github.com/thomasporro/glow_container/raw/main/example/screenshots/banner.png" width="600" alt="GlowContainer: three glowing squares showing the outer glow with border, all glow parts, and the inner glow">
+</p>
+
 # Glow Container
 
 
 <p align="center">
     <a href="https://pub.dev/packages/glow_container"><img src="https://img.shields.io/pub/v/glow_container.svg?color=blue" alt="Pub package"></a>
-    <a href="https://opensource.org/license/BSD-3-Clause"><img src="https://img.shields.io/badge/License-BSD_3--Clause-orange.svg" alt="License: MIT"></a>
+    <a href="https://opensource.org/license/BSD-3-Clause"><img src="https://img.shields.io/badge/License-BSD_3--Clause-orange.svg" alt="License: BSD-3-Clause"></a>
+    <a href="https://codecov.io/gh/thomasporro/glow_container"><img src="https://codecov.io/gh/thomasporro/glow_container/graph/badge.svg" alt="Coverage"></a>
 </p>
 
 
@@ -15,20 +20,29 @@ A Flutter package that offers a highly customizable container widget with a capt
 
 ## Features
 
-- Customizable glow colors
-- Adjustable glow radius and spread
-- Support for rectangular container shapes
-- Animated glow effect with controllable duration
-- Easy integration with existing Flutter widgets
-- Support for gradient glow effects
-- Customizable border properties (width, color, radius)
+- Rotating gradient glow with any number of colors, including translucent ones
+- Glow outside the container, on its border, inside it, or any combination
+- Adjustable glow radius, rotation speed and fade transition, and a switch to pause the rotation
+- Rounded corners, also per corner, that the glow follows
+- Every `Container` parameter: size, padding, margin, alignment, constraints, decoration, transform and more
+- Depends only on `package:flutter/widgets.dart`, so it works with Material, Cupertino or neither
+
+## Requirements
+
+- Dart 3.13 or newer
+- Flutter 3.47 or newer
+
+```yaml
+dependencies:
+  glow_container: ^2.0.0
+```
 
 ## Usage
 
-In this package you can create a glow container, here is an example of a page with the widget:
+Wrap your content in a `GlowContainer`. Here is a page with one:
 
 ```dart
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:glow_container/glow_container.dart';
 
 class ExampleWidget extends StatelessWidget {
@@ -46,7 +60,7 @@ class ExampleWidget extends StatelessWidget {
           containerOptions: ContainerOptions(
             width: 200,
             height: 200,
-            borderRadius: 15,
+            borderRadius: BorderRadius.circular(15),
             backgroundColor: Colors.black,
             borderSide: BorderSide(
               width: 1.0,
@@ -68,7 +82,110 @@ class ExampleWidget extends StatelessWidget {
 }
 ```
 
-The following code is contained in the [ExampleWidget](./example/lib/example_widget.dart) file.
+This code is in [example_widget.dart](./example/lib/example_widget.dart).
+
+The example uses `package:material_ui` for `Scaffold`, `Colors` and `Text`. `GlowContainer` itself needs only `package:flutter/widgets.dart`.
+
+### Parameters
+
+| Parameter | Default | Description |
+| --- | --- | --- |
+| `gradientColors` | required | Colors of the glow. They loop around the box; with one color the glow does not rotate. |
+| `child` | required | The content, laid out like a `Container` child. Can be `null`. |
+| `glowRadius` | `4.0` | How far the glow spreads. `0` draws no glow. |
+| `glowLocation` | `GlowLocation.both` | Which parts glow: outside, border, inside. See [Glow location](#glow-location). |
+| `showAnimatedBorder` | `true` | Show the glow. When set to `false`, it fades out to the plain `borderSide`. |
+| `enableRotationAnimation` | `true` | Rotate the gradient. When `false`, the glow stays but stops moving. |
+| `rotationDuration` | 2 seconds | Time for one full turn of the gradient. |
+| `transitionDuration` | 300 ms | Length of the fade when `showAnimatedBorder` changes. |
+| `containerOptions` | `ContainerOptions()` | Size, decoration and layout of the box. See [Container parameters](#container-parameters). |
+
+### Glow location
+
+`glowLocation` chooses which parts are drawn with the gradient. Combine them freely:
+
+- `outer`: a glow outside the box, painted behind the container.
+- `border`: a gradient border, painted over `ContainerOptions.backgroundColor`. When off, the border uses `ContainerOptions.borderSide`.
+- `inner`: a glow inside the box, painted over the child.
+
+```dart
+GlowContainer(
+  glowLocation: const GlowLocation(outer: true, inner: true),
+  // ...
+)
+```
+
+Presets: `GlowLocation.both` (default, outer + border), `outerOnly`, `borderOnly`, `innerOnly` and `all`.
+
+A `borderSide` with `BorderStyle.none` (such as `BorderSide.none`) draws no border.
+
+### Margin
+
+`ContainerOptions.margin` is applied outside the glow's box, like `Container.margin`: the glow and the border follow the visible box, not the margin. Directional margins (`EdgeInsetsDirectional`, or a mix with `EdgeInsets`) follow the ambient `Directionality`.
+
+### Container parameters
+
+`ContainerOptions` takes the same parameters as `Container`: `width`, `height`, `padding`, `margin`, `alignment`, `constraints`, `clipBehavior`, `foregroundDecoration`, `transform` and `transformAlignment`. `backgroundColor` is `Container.color`.
+
+Instead of a `decoration`, set its parts: `borderRadius` (any `BorderRadiusGeometry`, per corner), `borderSide`, `gradient`, `image`, `boxShadow` and `backgroundBlendMode`. The glow follows `borderRadius` and `borderSide`. `transform` is applied to the glow too, but not to the margin.
+
+```dart
+GlowContainer(
+  gradientColors: [Colors.blue, Colors.purple, Colors.pink],
+  glowLocation: GlowLocation.all,
+  containerOptions: ContainerOptions(
+    width: 200,
+    height: 200,
+    // Or per corner, e.g. BorderRadiusDirectional.only(topStart: ...).
+    borderRadius: BorderRadius.circular(12),
+    borderSide: BorderSide(width: 4),
+    gradient: LinearGradient(colors: [Colors.teal, Colors.indigo]),
+    boxShadow: [BoxShadow(color: Colors.black54, blurRadius: 8)],
+    // Not rounded by borderRadius, like in a Container: give it its own.
+    foregroundDecoration: BoxDecoration(
+      color: Colors.white24,
+      borderRadius: BorderRadius.circular(12),
+    ),
+    // The glow rotates with the box.
+    transform: Matrix4.rotationZ(0.2),
+    transformAlignment: Alignment.center,
+  ),
+  child: Text('Glowing Container'),
+)
+```
+
+Paint order, from back to front: outer glow, `boxShadow`, background (`backgroundColor`, `gradient`, `image`), child, `foregroundDecoration`, inner glow, gradient border.
+
+### Translucent colors
+
+The alpha of `gradientColors` and of `ContainerOptions.borderSide.color` is kept, so translucent colors are drawn translucent, also during the border transition.
+
+## Example app
+
+The [example app](./example) is a playground for every option, the one in the GIF above:
+
+- **General**: glow location, palette, number of colors, glow radius and opacity.
+- **Border**: width, radius, color and per-corner radius.
+- **Container**: size, constraints, padding, margin, alignment, clip, background color, gradient, image, blend mode, shadow, foreground decoration, rotation and scale.
+- **Animation**: rotation and transition speed, and pausing the rotation.
+- The app bar previews the widget right to left and on a dark background.
+
+```sh
+cd example
+flutter run
+```
+
+The package on pub.dev leaves out the example's platform folders. To run the example from a downloaded copy, run `flutter create .` in `example` first.
+
+## Migrating from 1.x
+
+- Upgrade to Dart 3.13 and Flutter 3.47.
+- `AnimatedBorderPainter` is no longer exported. Use `GlowContainer`.
+- `ContainerOptions.borderRadius` takes a `BorderRadiusGeometry`: replace `borderRadius: 15` with `borderRadius: BorderRadius.circular(15)`.
+- `GlowLocation` is a class, not an enum. `both`, `outerOnly` and `borderOnly` still work. Replace `switch` statements and `shouldPaintBorder`/`shouldPaintGlow` with the `outer`, `border` and `inner` fields.
+- Colors with an alpha below 1 were drawn opaque in 1.x and are now drawn translucent. Use opaque colors to keep the old look.
+
+See the [CHANGELOG](./CHANGELOG.md) for the full list of changes.
 
 ## Contributing
 

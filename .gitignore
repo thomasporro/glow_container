@@ -33,3 +33,5 @@ build/
 # FVM
 .fvmrc
 .fvm/
+# Test coverage (flutter test --coverage)
+coverage/

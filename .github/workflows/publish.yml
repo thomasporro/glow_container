@@ -1,0 +1,28 @@
+name: Publish to pub.dev
+
+# Runs when a version tag such as `2.0.0` is pushed. pub.dev only accepts the
+# upload if the tag matches the pubspec version and the run was approved in
+# the `pub.dev` environment.
+on:
+  push:
+    tags: ['[0-9]+.[0-9]+.[0-9]+*']
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment: pub.dev
+    permissions:
+      # Lets pub.dev verify that the run comes from this repository.
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+
+      # Sets up the short-lived pub.dev login for this run.
+      - uses: dart-lang/setup-dart@v1
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      - run: flutter pub get
+      - run: flutter pub publish --force
