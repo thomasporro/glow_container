@@ -1,4 +1,5 @@
 import 'dart:math';
+import 'dart:ui' show AccessibilityFeatures;
 
 import 'package:flutter/widgets.dart';
 import 'package:glow_container/src/animated_border_painter.dart';
@@ -76,6 +77,10 @@ class GlowContainer extends StatefulWidget {
   /// When set to false, the gradient stops rotating but the border and glow are
   /// still rendered with the [gradientColors].
   ///
+  /// The gradient also stops rotating, whatever this value is, while the
+  /// platform asks for reduced motion ("Reduce Motion" on iOS, "Remove
+  /// animations" on Android).
+  ///
   /// Default: true
   final bool enableRotationAnimation;
 
@@ -117,7 +122,7 @@ class GlowContainer extends StatefulWidget {
 }
 
 class _GlowContainerState extends State<GlowContainer>
-    with TickerProviderStateMixin {
+    with TickerProviderStateMixin, WidgetsBindingObserver {
   // The rotation controller
   late AnimationController _rotationController;
   late Animation<double> _angleAnimation;
@@ -125,14 +130,23 @@ class _GlowContainerState extends State<GlowContainer>
   // The transition controller: 0 shows the animated border, 1 the static one
   late AnimationController _transitionController;
 
+  // iOS only sets reduceMotion, which MediaQuery does not expose.
+  bool get _reduceMotion {
+    final AccessibilityFeatures features =
+        WidgetsBinding.instance.platformDispatcher.accessibilityFeatures;
+    return features.disableAnimations || features.reduceMotion;
+  }
+
   bool get _shouldRotate =>
       widget.showAnimatedBorder &&
       widget.gradientColors.length > 1 &&
-      widget.enableRotationAnimation;
+      widget.enableRotationAnimation &&
+      !_reduceMotion;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
 
     _rotationController = AnimationController(
       vsync: this,
@@ -208,7 +222,17 @@ class _GlowContainerState extends State<GlowContainer>
   }
 
   @override
+  void didChangeAccessibilityFeatures() {
+    if (!_shouldRotate) {
+      _rotationController.stop();
+    } else if (!_rotationController.isAnimating) {
+      _rotationController.repeat();
+    }
+  }
+
+  @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _rotationController.dispose();
     _transitionController.dispose();
     super.dispose();
