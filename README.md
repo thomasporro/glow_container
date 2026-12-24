@@ -164,7 +164,7 @@ The alpha of `gradientColors` and of `ContainerOptions.borderSide.color` is kept
 
 ### Accessibility
 
-The glow stops rotating while the system asks for reduced motion ("Reduce Motion" on iOS, "Remove animations" on Android), even with `enableRotationAnimation: true`. It stays visible and still fades in and out. The setting is read from the system, so overriding `MediaQueryData.disableAnimations` has no effect: use `enableRotationAnimation: false` to stop the rotation yourself.
+The glow stops rotating while the system asks for reduced motion ("Reduce Motion" on iOS, "Remove animations" on Android), even with `enableRotationAnimation: true`. It stays visible and still fades in and out, though "Remove animations" makes the fade nearly instant. The setting is read from the system, so overriding `MediaQueryData.disableAnimations` has no effect: use `enableRotationAnimation: false` to stop the rotation yourself.
 
 The glow is only decoration: screen readers skip it and it does not block taps on the child. Some things are up to your app:
 
