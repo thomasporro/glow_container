@@ -1,3 +1,4 @@
+import 'package:flutter/semantics.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glow_container/glow_container.dart';
@@ -115,6 +116,47 @@ void main() {
     });
   });
 
+  group('accessibility', () {
+    testWidgets('screen readers only find the child', (
+      WidgetTester tester,
+    ) async {
+      await tester.pumpWidget(
+        _app(
+          glowLocation: GlowLocation.all,
+          child: Semantics(label: 'Save', button: true),
+        ),
+      );
+
+      expect(
+        tester.semantics.simulatedAccessibilityTraversal().map(
+          (SemanticsNode node) => node.label,
+        ),
+        <String>['Save'],
+      );
+    });
+
+    testWidgets('the glow does not block taps on the child', (
+      WidgetTester tester,
+    ) async {
+      int taps = 0;
+      await tester.pumpWidget(
+        _app(
+          glowLocation: GlowLocation.all,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: () => taps++,
+          ),
+        ),
+      );
+
+      final Rect box = tester.getRect(find.byType(GestureDetector));
+      await tester.tapAt(box.center);
+      // Under the inner glow.
+      await tester.tapAt(box.topLeft + const Offset(2, 2));
+      expect(taps, 2);
+    });
+  });
+
   // transientCallbackCount counts running tickers: > 0 means an animation is
   // still playing, 0 means every controller is stopped.
   group('animation state', () {
@@ -210,6 +252,78 @@ void main() {
       final double angle = angleOf(tester);
       await tester.pump(const Duration(seconds: 1));
       expect(angleOf(tester), angle);
+    });
+
+    for (final (String name, FakeAccessibilityFeatures features)
+        in const <(String, FakeAccessibilityFeatures)>[
+          ('reduceMotion', FakeAccessibilityFeatures(reduceMotion: true)),
+          (
+            'disableAnimations',
+            FakeAccessibilityFeatures(disableAnimations: true),
+          ),
+        ]) {
+      testWidgets('$name keeps the glow visible but still', (
+        WidgetTester tester,
+      ) async {
+        addTearDown(tester.platformDispatcher.clearAllTestValues);
+        tester.platformDispatcher.accessibilityFeaturesTestValue = features;
+
+        await tester.pumpWidget(_app());
+        expect(tester.binding.transientCallbackCount, 0);
+        expect(_painterOf(tester).fade.value, 0);
+
+        // A rebuild must not restart it.
+        await tester.pumpWidget(
+          _app(rotationDuration: const Duration(seconds: 1)),
+        );
+        expect(tester.binding.transientCallbackCount, 0);
+      });
+
+      testWidgets('toggling $name stops and restarts the rotation', (
+        WidgetTester tester,
+      ) async {
+        addTearDown(tester.platformDispatcher.clearAllTestValues);
+        await tester.pumpWidget(_app());
+        expect(tester.binding.transientCallbackCount, greaterThan(0));
+
+        tester.platformDispatcher.accessibilityFeaturesTestValue = features;
+        await tester.pump();
+        expect(tester.binding.transientCallbackCount, 0);
+
+        tester.platformDispatcher.accessibilityFeaturesTestValue =
+            const FakeAccessibilityFeatures();
+        await tester.pump();
+        expect(tester.binding.transientCallbackCount, greaterThan(0));
+      });
+    }
+
+    testWidgets('reduceMotion keeps the full fade', (
+      WidgetTester tester,
+    ) async {
+      addTearDown(tester.platformDispatcher.clearAllTestValues);
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures(reduceMotion: true);
+      await tester.pumpWidget(_app());
+
+      await tester.pumpWidget(_app(showAnimatedBorder: false));
+      await tester.pump(fade ~/ 2);
+      expect(_painterOf(tester).fade.value, closeTo(0.5, 0.01));
+
+      await tester.pump(fade ~/ 2);
+      expect(_painterOf(tester).fade.value, 1);
+    });
+
+    testWidgets('disableAnimations makes the fade nearly instant', (
+      WidgetTester tester,
+    ) async {
+      addTearDown(tester.platformDispatcher.clearAllTestValues);
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures(disableAnimations: true);
+      await tester.pumpWidget(_app());
+
+      await tester.pumpWidget(_app(showAnimatedBorder: false));
+      await tester.pump(const Duration(milliseconds: 20));
+      expect(_painterOf(tester).fade.value, 1);
     });
 
     // The painter listens to the rotation itself: a rebuild would create a new

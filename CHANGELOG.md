@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.1.0
+
+- The glow stops rotating while the system asks for reduced motion ("Reduce Motion" on iOS, "Remove animations" on Android). It stays visible, and rotates again when the setting is turned off.
+
 ## 2.0.0
 
 ### Breaking changes
