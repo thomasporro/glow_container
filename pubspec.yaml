@@ -1,9 +1,15 @@
 name: glow_container
-description: "A highly customizable Flutter widget that enhances a rectangular container with an animated glowing border effect."
+description: "Flutter container widget with an animated glow and rotating gradient border. Customizable colors, radius, speed and inner or outer glow for cards and buttons."
 version: 2.0.0
 homepage: https://github.com/thomasporro/glow_container
 repository: https://github.com/thomasporro/glow_container
 issue_tracker: https://github.com/thomasporro/glow_container/issues
+topics:
+  - animation
+  - glow
+  - gradient
+  - border
+  - widget
 platforms:
   android:
   ios:
