@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://github.com/thomasporro/glow_container/raw/main/example/screenshots/banner.png" width="600" alt="GlowContainer: three glowing squares showing the outer glow with border, all glow parts, and the inner glow">
+  <img src="https://github.com/thomasporro/glow_container/raw/main/example/screenshots/social_preview.png" width="600" alt="GlowContainer: animated glowing borders for Flutter">
 </p>
 
 # Glow Container
