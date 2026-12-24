@@ -24,6 +24,7 @@ A Flutter container widget with an animated glow and rotating gradient border. C
 - Rotating gradient glow with any number of colors, including translucent ones
 - Glow outside the container, on its border, inside it, or any combination
 - Adjustable glow radius, rotation speed and fade transition, and a switch to pause the rotation
+- Respects the system's reduced motion setting: the glow stays, but stops rotating
 - Rounded corners, also per corner, that the glow follows
 - Every `Container` parameter: size, padding, margin, alignment, constraints, decoration, transform and more
 - Depends only on `package:flutter/widgets.dart`, so it works with Material, Cupertino or neither
@@ -35,7 +36,7 @@ A Flutter container widget with an animated glow and rotating gradient border. C
 
 ```yaml
 dependencies:
-  glow_container: ^2.0.0
+  glow_container: ^2.1.0
 ```
 
 ## Usage
@@ -96,7 +97,7 @@ The example uses `package:material_ui` for `Scaffold`, `Colors` and `Text`. `Glo
 | `glowRadius` | `4.0` | How far the glow spreads. `0` draws no glow. |
 | `glowLocation` | `GlowLocation.both` | Which parts glow: outside, border, inside. See [Glow location](#glow-location). |
 | `showAnimatedBorder` | `true` | Show the glow. When set to `false`, it fades out to the plain `borderSide`. |
-| `enableRotationAnimation` | `true` | Rotate the gradient. When `false`, the glow stays but stops moving. |
+| `enableRotationAnimation` | `true` | Rotate the gradient. When `false`, the glow stays but stops moving. It also stops while the system asks for reduced motion. |
 | `rotationDuration` | 2 seconds | Time for one full turn of the gradient. |
 | `transitionDuration` | 300 ms | Length of the fade when `showAnimatedBorder` changes. |
 | `containerOptions` | `ContainerOptions()` | Size, decoration and layout of the box. See [Container parameters](#container-parameters). |
@@ -160,6 +161,17 @@ Paint order, from back to front: outer glow, `boxShadow`, background (`backgroun
 ### Translucent colors
 
 The alpha of `gradientColors` and of `ContainerOptions.borderSide.color` is kept, so translucent colors are drawn translucent, also during the border transition.
+
+### Accessibility
+
+The glow stops rotating while the system asks for reduced motion ("Reduce Motion" on iOS, "Remove animations" on Android), even with `enableRotationAnimation: true`. It stays visible and still fades in and out. The setting is read from the system, so overriding `MediaQueryData.disableAnimations` has no effect: use `enableRotationAnimation: false` to stop the rotation yourself.
+
+The glow is only decoration: screen readers skip it and it does not block taps on the child. Some things are up to your app:
+
+- **Do not use the glow as the only signal.** If it means "selected" or "error", say it with text, an icon or `Semantics` too.
+- **Keep text readable.** The inner glow is painted over the child, so add `padding` or lower `glowRadius` if it reaches the text.
+- **Let people pause it.** The rotation never ends, so consider a switch in your app that sets `enableRotationAnimation`.
+- **Avoid flashing.** A very short `rotationDuration` with strongly contrasting colors can flicker. Stay below three flashes per second.
 
 ## Example app
 

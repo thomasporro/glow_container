@@ -1,6 +1,6 @@
 name: glow_container
 description: "Flutter container widget with an animated glow and rotating gradient border. Customizable colors, radius, speed and inner or outer glow for cards and buttons."
-version: 2.0.0
+version: 2.1.0
 homepage: https://github.com/thomasporro/glow_container
 repository: https://github.com/thomasporro/glow_container
 issue_tracker: https://github.com/thomasporro/glow_container/issues
